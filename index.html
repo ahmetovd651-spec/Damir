@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сим-Зертхана</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a school lab where each subject is a bench you can play with
+   IDEA a lab-room door sign per subject: the bar takes that subject's colour, the bench is the live simulation
+   PICTURE the running simulation canvas, large, beside its control panel
+   COLOUR white ground, ink; physics blue, chemistry magenta, maths orange, biology green as flat bars
+   TYPE Rubik for titles and numbers, PT Sans for text (both carry Kazakh letters)
+   LAYOUT coloured bar with tabs, modest title, canvas left + panel right; on phone canvas then panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#141a24,#e8ecf2);--mute:light-dark(#5a6372,#9aa3b1);--line:light-dark(#dde2ea,#262c36);--panel:light-dark(#f3f5f8,#161a21);--grid:light-dark(#e9edf2,#1e232c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+body[data-s=phy]{--bar:#1c46c2;--acc:light-dark(#1c46c2,#7aa2ff)}
+body[data-s=chem]{--bar:#ad1457;--acc:light-dark(#ad1457,#ff7fb2)}
+body[data-s=math]{--bar:#c2410c;--acc:light-dark(#c2410c,#ff9a5c)}
+body[data-s=bio]{--bar:#2b7a3b;--acc:light-dark(#2b7a3b,#6fd38a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--bar);color:#fff;transition:background .3s}
+.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-block:10px}
+.brand{font:700 22px/1 Rubik,system-ui,sans-serif;letter-spacing:-.01em;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+nav{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:7px 14px;border-radius:10px;line-height:1.2;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+nav a small{font-size:13px;opacity:.8}
+nav a b{font:500 16px Rubik,system-ui,sans-serif}
+nav a:hover{background:rgba(255,255,255,.14)}
+nav a[aria-current]{background:#fff;color:var(--bar)}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.head{padding-top:26px;padding-bottom:14px}
+.subj{margin:0;color:var(--acc);font:500 15px Rubik,system-ui,sans-serif}
+h1{font:700 clamp(30px,4vw,44px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:4px 0 8px;text-wrap:balance}
+.lead{margin:0;color:var(--mute);max-width:68ch}
+.stage .wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+.fig{position:relative;height:clamp(360px,62vh,580px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{background:var(--panel);border-radius:14px;padding:18px;display:grid;gap:14px}
+.ctl{display:grid;gap:2px}
+.ctl .row{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.ctl output{font:500 15px Rubik,system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--acc);cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px Rubik,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:active{transform:translateY(1px)}
+button.pri{background:var(--bar);border-color:var(--bar);color:#fff}
+.reads{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.reads div{display:grid}
+.reads dt{font-size:13px;color:var(--mute)}
+.reads dd{margin:0;font:700 20px/1.2 Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.about{padding-top:30px;padding-bottom:40px}
+.about .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px;border-top:1px solid var(--line);padding-top:24px}
+h2{font:700 22px/1.2 Rubik,system-ui,sans-serif;margin:0 0 10px}
+.f{font:500 18px/1.4 Rubik,system-ui,sans-serif;margin:0 0 6px;color:var(--acc)}
+.about p{margin:0 0 8px}
+.about ol{margin:0;padding-left:1.3em}
+.about li{margin-bottom:6px}
+footer{background:var(--bar);color:#fff;transition:background .3s}
+footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:15px}
+footer a{color:#fff}
+#pal{display:none}
+@media(max-width:860px){.stage .wrap{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(300px,52vh,440px)}.about .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top .wrap{gap:8px}nav{flex-basis:100%}}
+</style>
+</head>
+<body data-s="phy">
+<header class="top band"><div class="wrap">
+  <a class="brand" href="#projectile"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M11 3h8v2h-1v7l7 12a3 3 0 0 1-2.6 4.5H7.6A3 3 0 0 1 5 24l7-12V5h-1z" fill="#fff"/><path d="M8.5 21h13l1.8 3.2a1 1 0 0 1-.9 1.5H7.6a1 1 0 0 1-.9-1.5z" fill="var(--bar)" opacity=".55"/></svg>Сим-Зертхана</a>
+  <nav id="nav" aria-label="Симуляторлар"></nav>
+</div></header>
+<main id="main"></main>
+<footer class="band"><div class="wrap">
+  <span>Сим-Зертхана: мектеп пәндеріне арналған интерактивті симуляторлар</span>
+  <span>Физика · Химия · Математика · Биология</span>
+</div></footer>
+<div id="pal"><i id="k-ink" style="color:var(--ink)"></i><i id="k-mute" style="color:var(--mute)"></i><i id="k-grid" style="color:var(--grid)"></i><i id="k-line" style="color:var(--line)"></i><i id="k-acc" style="color:var(--acc)"></i><i id="k-bg" style="color:var(--bg)"></i></div>
+<script>
+{
+const D2R=Math.PI/180;
+const fmt=(x,d=1)=>Number.isFinite(x)?x.toFixed(d).replace('.',',').replace('-','−'):'—';
+const nice=r=>{const e=10**Math.floor(Math.log10(r));const f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e};
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const label=(c,t,x,y,k,al='left',base='alphabetic')=>{c.font='14px "PT Sans",sans-serif';c.textAlign=al;c.textBaseline=base;c.lineWidth=4;c.strokeStyle=k.bg;c.strokeText(t,x,y);c.fillStyle=k.ink;c.fillText(t,x,y)};
+const SUBJ={phy:'Физика',chem:'Химия',math:'Математика',bio:'Биология'};
+
+const SIMS=[
+{id:'projectile',s:'phy',tab:'Лақтыру',title:'Бұрышпен лақтырылған дене',
+ lead:'Бастапқы жылдамдық, бұрыш және ауырлық үдеуін өзгертіп, «Ату» батырмасын басыңыз. Алдыңғы траекториялар салыстыру үшін сақталады.',
+ params:[{k:'v',l:'Бастапқы жылдамдық v₀',min:5,max:50,step:1,val:22,u:'м/с',d:0},{k:'a',l:'Лақтыру бұрышы α',min:5,max:85,step:1,val:45,u:'°',d:0},{k:'g',l:'Ауырлық үдеуі g',min:1,max:25,step:0.01,val:9.81,u:'м/с²',d:2}],
+ btns:[{l:'Ату',f:s=>s.fire()},{l:'Жер',f:s=>s.set('g',9.81)},{l:'Ай',f:s=>s.set('g',1.62)},{l:'Марс',f:s=>s.set('g',3.71)},{l:'Тазалау',f:s=>{s.shots=[]}}],
+ reads:[{k:'T',l:'Ұшу уақыты'},{k:'H',l:'Ең үлкен биіктік'},{k:'L',l:'Ұшу қашықтығы'},{k:'n',l:'Атулар саны'}],
+ about:`<div><h2>Формулалар</h2><p class="f">T = 2v₀·sin α / g</p><p class="f">H = v₀²·sin²α / 2g</p><p class="f">L = v₀²·sin 2α / g</p><p>Ауа кедергісі ескерілмейді. Көлденең бағытта дене бірқалыпты, тік бағытта бірқалыпты үдемелі қозғалады.</p></div>
+ <div><h2>Тапсырмалар</h2><ol><li>Қай бұрышта ұшу қашықтығы ең үлкен болады?</li><li>30° және 60° бұрыштарымен атып көріңіз. Қашықтықтары неге бірдей?</li><li>Жылдамдықты 2 есе арттырсаңыз, қашықтық неше есе өседі?</li><li>Айда дене Жерге қарағанда неше есе алысқа ұшады?</li></ol></div>`},
+{id:'pendulum',s:'phy',tab:'Маятник',title:'Математикалық маятник',
+ lead:'Жіптің ұзындығы, бастапқы бұрыш және үйкеліс тербеліске қалай әсер етеді? Төмендегі график бұрыштың уақытқа тәуелділігін көрсетеді.',
+ params:[{k:'L',l:'Жіп ұзындығы L',min:0.2,max:3,step:0.05,val:1.5,u:'м',d:2},{k:'th',l:'Бастапқы бұрыш',min:5,max:80,step:1,val:30,u:'°',d:0},{k:'g',l:'Ауырлық үдеуі g',min:1,max:25,step:0.01,val:9.81,u:'м/с²',d:2},{k:'b',l:'Үйкеліс (өшу)',min:0,max:0.5,step:0.01,val:0.05,u:'1/с',d:2}],
+ btns:[{l:'Қайта бастау',f:s=>s.reset()},{l:'Кідірту / жалғастыру',f:s=>{s.paused=!s.paused}}],
+ reads:[{k:'T',l:'Период (кіші бұрыш)'},{k:'th',l:'Қазіргі бұрыш'},{k:'v',l:'Жылдамдық'},{k:'n',l:'Толық тербеліс'}],
+ about:`<div><h2>Формулалар</h2><p class="f">T = 2π·√(L / g)</p><p class="f">ν = 1 / T</p><p>Кіші бұрыштарда (≈15°-қа дейін) период амплитудаға да, жүктің массасына да тәуелді емес. Үлкен бұрыштарда нақты период сәл ұзарады.</p></div>
+ <div><h2>Тапсырмалар</h2><ol><li>Ұзындықты 4 есе арттырыңыз. Период қалай өзгерді?</li><li>Үйкелісті 0-ге қойыңыз. Тербеліс қашан тоқтайды?</li><li>Айдағы (g = 1,62) маятниктің периодын есептеп, симулятормен тексеріңіз.</li><li>Секундомермен 10 тербелісті өлшеп, периодты табыңыз.</li></ol></div>`},
+{id:'gas',s:'chem',tab:'Идеал газ',title:'Идеал газ заңы',
+ lead:'Ыдыстағы бөлшектер саны, температура және көлем газдың қысымын қалай өзгертеді? Бөлшектердің түсі жылдамдығын білдіреді: көк баяу, қызыл жылдам.',
+ params:[{k:'N',l:'Бөлшектер саны',min:10,max:300,step:10,val:120,u:'',d:0},{k:'T',l:'Температура T',min:100,max:800,step:10,val:300,u:'K',d:0},{k:'V',l:'Көлем V (поршень)',min:5,max:20,step:0.5,val:12,u:'л',d:1}],
+ btns:[{l:'Қыздыру +50 K',f:s=>s.set('T',s.v.T+50)},{l:'Салқындату −50 K',f:s=>s.set('T',s.v.T-50)},{l:'Сығу −2 л',f:s=>s.set('V',s.v.V-2)}],
+ reads:[{k:'n',l:'Зат мөлшері n'},{k:'P',l:'Қысым P'},{k:'u',l:'Орташа жылдамдық (N₂)'},{k:'r',l:'PV / T'}],
+ about:`<div><h2>Формулалар</h2><p class="f">P·V = n·R·T</p><p class="f">R = 8,314 Дж/(моль·К)</p><p class="f">v = √(3RT / M)</p><p>Әр нүкте 0,01 моль газды бейнелейді. Жылдамдық азот (M = 0,028 кг/моль) үшін есептелген. PV/T шамасы n өзгермесе тұрақты қалады.</p></div>
+ <div><h2>Тапсырмалар</h2><ol><li>Температураны тұрақты ұстап, көлемді 2 есе азайтыңыз (Бойль–Мариотт заңы).</li><li>Көлемді тұрақты ұстап, газды қыздырыңыз. Қысым қалай өзгереді (Шарль заңы)?</li><li>Бөлшектер санын 2 есе арттырсаңыз не болады?</li><li>Неліктен қыздырғанда бөлшектер қызарады?</li></ol></div>`},
+{id:'quadratic',s:'math',tab:'Парабола',title:'Квадраттық функция',
+ lead:'a, b, c коэффициенттерін өзгертіп, параболаның пішінін, төбесін және түбірлерін бақылаңыз.',
+ params:[{k:'a',l:'Коэффициент a',min:-3,max:3,step:0.1,val:1,u:'',d:1},{k:'b',l:'Коэффициент b',min:-8,max:8,step:0.5,val:-2,u:'',d:1},{k:'c',l:'Коэффициент c',min:-10,max:10,step:0.5,val:-3,u:'',d:1}],
+ btns:[{l:'Екі түбір',f:s=>s.setAll({a:1,b:-2,c:-3})},{l:'Бір түбір',f:s=>s.setAll({a:1,b:-4,c:4})},{l:'Түбір жоқ',f:s=>s.setAll({a:0.5,b:1,c:3})},{l:'Тармақ төмен',f:s=>s.setAll({a:-1,b:2,c:3})}],
+ reads:[{k:'f',l:'Функция'},{k:'D',l:'Дискриминант D'},{k:'r',l:'Түбірлер'},{k:'v',l:'Төбесі'}],
+ about:`<div><h2>Формулалар</h2><p class="f">y = ax² + bx + c</p><p class="f">D = b² − 4ac</p><p class="f">x₁,₂ = (−b ± √D) / 2a</p><p>Төбесі: x₀ = −b / 2a. D &gt; 0 болса екі түбір, D = 0 болса бір түбір, D &lt; 0 болса нақты түбір жоқ. a &gt; 0 болса тармақтар жоғары, a &lt; 0 болса төмен бағытталған.</p></div>
+ <div><h2>Тапсырмалар</h2><ol><li>c коэффициентін өзгерткенде парабола қалай жылжиды?</li><li>a = 0 болғанда график қандай сызыққа айналады?</li><li>D = 0 болатын b мәнін табыңыз (a = 1, c = 4).</li><li>Төбесі (2; −1) нүктесінде болатын парабола құрастырыңыз.</li></ol></div>`},
+{id:'population',s:'bio',tab:'Популяция',title:'Жыртқыш пен жемтік',
+ lead:'Қоян мен түлкі популяцияларының Лотка–Вольтерра моделі бойынша өзгеруі. Параметрлерді өзгертіп, циклдердің қалай ауысатынын көріңіз.',
+ params:[{k:'al',l:'Қоянның көбеюі α',min:0.2,max:2,step:0.05,val:1.1,u:'',d:2},{k:'be',l:'Аулау жиілігі β',min:0.05,max:1,step:0.05,val:0.4,u:'',d:2},{k:'de',l:'Түлкінің өсуі δ',min:0.02,max:0.5,step:0.01,val:0.1,u:'',d:2},{k:'ga',l:'Түлкінің өлімі γ',min:0.1,max:1.5,step:0.05,val:0.4,u:'',d:2},{k:'x0',l:'Қояндар (басында)',min:1,max:40,step:1,val:10,u:'',d:0},{k:'y0',l:'Түлкілер (басында)',min:1,max:40,step:1,val:10,u:'',d:0}],
+ btns:[{l:'Қайта ойнату',f:s=>{s.head=0;s.hold=0}},{l:'Кідірту / жалғастыру',f:s=>{s.paused=!s.paused}}],
+ reads:[{k:'t',l:'Уақыт'},{k:'x',l:'Қояндар'},{k:'y',l:'Түлкілер'},{k:'m',l:'Қоянның ең көп саны'}],
+ about:`<div><h2>Модель</h2><p class="f">dx/dt = αx − βxy</p><p class="f">dy/dt = δxy − γy</p><p>x – қояндар, y – түлкілер (жүздеген дарамен). Түлкілер көбейгенде қояндар азаяды, сосын түлкілерге азық жетпей, олар да азаяды. Қояндар қайта көбейеді де, цикл қайталанады.</p></div>
+ <div><h2>Тапсырмалар</h2><ol><li>Түлкі популяциясының шыңы қоянның шыңынан кейін келе ме, бұрын ба? Неге?</li><li>Тепе-теңдік нүктесі: x* = γ/δ, y* = α/β. Бастапқы мәндерді соған қойыңыз. Графиктер неге түзу болып қалады?</li><li>α-ны арттырсаңыз цикл жиілеп кете ме?</li><li>Табиғаттағы осындай мысалдар келтіріңіз (сілеусін мен ақ қоян).</li></ol></div>`}
+];
+
+/* ---------- simulation behaviour ---------- */
+const B={
+projectile:{
+ init(){this.shots=[]},
+ flight(p){const r=p.a*D2R;return{T:2*p.v*Math.sin(r)/p.g,H:(p.v*Math.sin(r))**2/(2*p.g),L:p.v**2*Math.sin(2*r)/p.g}},
+ fire(){const p={v:this.v.v,a:this.v.a,g:this.v.g,t:0};p.f=this.flight(p);this.shots.push(p);if(this.shots.length>6)this.shots.shift()},
+ step(dt){for(const s of this.shots){if(s.t<s.f.T)s.t=Math.min(s.f.T,s.t+dt*Math.max(1,s.f.T/2.5))}},
+ draw(c,W,H,k){
+  const m={l:52,r:18,t:22,b:38};const cur=this.flight(this.v);
+  let X=10,Y=5;for(const s of [...this.shots.map(s=>s.f),cur]){X=Math.max(X,s.L);Y=Math.max(Y,s.H)}
+  X*=1.06;Y*=1.18;const sc=Math.min((W-m.l-m.r)/X,(H-m.t-m.b)/Y);const ox=m.l,oy=H-m.b;
+  const vx=(W-m.l-m.r)/sc,vy=(H-m.t-m.b)/sc;const st=nice(Math.max(vx,vy)/(W<520?4:7));
+  c.lineWidth=1;c.strokeStyle=k.grid;c.beginPath();
+  for(let x=st;x<=vx;x+=st){c.moveTo(ox+x*sc,oy);c.lineTo(ox+x*sc,m.t)}
+  for(let y=st;y<=vy;y+=st){c.moveTo(ox,oy-y*sc);c.lineTo(W-m.r,oy-y*sc)}c.stroke();
+  c.fillStyle=k.mute;c.font='13px "PT Sans",sans-serif';c.textAlign='center';c.textBaseline='top';
+  for(let x=0;x<=vx;x+=st)c.fillText(+x.toFixed(2)+'',ox+x*sc,oy+8);
+  c.textAlign='right';c.textBaseline='middle';for(let y=st;y<=vy;y+=st)c.fillText(+y.toFixed(2)+'',ox-8,oy-y*sc);
+  c.textAlign='left';c.textBaseline='top';c.fillText('y, м',ox+6,4);c.textAlign='right';c.textBaseline='bottom';c.fillText('x, м',W-m.r,oy-4);
+  c.strokeStyle=k.ink;c.lineWidth=2;c.beginPath();c.moveTo(ox,oy);c.lineTo(W-m.r,oy);c.moveTo(ox,oy);c.lineTo(ox,m.t);c.stroke();
+  const path=(p,tEnd)=>{const r=p.a*D2R;c.beginPath();const n=80;for(let i=0;i<=n;i++){const t=tEnd*i/n;const x=p.v*Math.cos(r)*t,y=p.v*Math.sin(r)*t-p.g*t*t/2;i?c.lineTo(ox+x*sc,oy-y*sc):c.moveTo(ox+x*sc,oy-y*sc)}c.stroke()};
+  c.setLineDash([6,6]);c.strokeStyle=k.mute;c.lineWidth=1.5;path(this.v,cur.T);c.setLineDash([]);
+  this.shots.forEach((s,i)=>{const last=i===this.shots.length-1;c.globalAlpha=last?1:0.35+0.1*i;c.strokeStyle=k.acc;c.lineWidth=last?3:2;path(s,s.t);
+   const r=s.a*D2R,x=s.v*Math.cos(r)*s.t,y=s.v*Math.sin(r)*s.t-s.g*s.t*s.t/2;c.fillStyle=k.acc;c.beginPath();c.arc(ox+x*sc,oy-y*sc,last?7:5,0,7);c.fill();
+   if(last&&s.t>=s.f.T)label(c,fmt(s.f.L,1)+' м',ox+x*sc,oy-12,k,x*sc>W-m.l-90?'right':'center')});
+  c.globalAlpha=1;
+  const r=this.v.a*D2R;c.save();c.translate(ox,oy);c.rotate(-r);c.fillStyle=k.ink;c.fillRect(-4,-7,38,14);c.restore();
+  c.fillStyle=k.ink;c.beginPath();c.arc(ox,oy,11,Math.PI,0);c.fill();
+  const hx=ox+cur.L/2*sc,hy=oy-cur.H*sc;if(!this.shots.length)label(c,'«Ату» батырмасын басыңыз',hx,hy-14,k,'center');
+ },
+ read(){const f=this.flight(this.v);return{T:fmt(f.T,2)+' с',H:fmt(f.H,1)+' м',L:fmt(f.L,1)+' м',n:this.shots.length+''}}
+},
+pendulum:{
+ init(){this.paused=false;this.reset()},
+ reset(){this.th=this.v.th*D2R;this.w=0;this.t=0;this.hist=[];this.cross=0},
+ onParam(k){if(k==='L'||k==='th')this.reset()},
+ step(dt){if(this.paused)return;const n=20,h=dt/n,{L,g,b}=this.v;for(let i=0;i<n;i++){const prev=this.th;this.w+=(-(g/L)*Math.sin(this.th)-b*this.w)*h;this.th+=this.w*h;this.t+=h;if(prev*this.th<0)this.cross++}
+  this.hist.push([this.t,this.th]);while(this.hist.length&&this.hist[0][0]<this.t-10)this.hist.shift()},
+ draw(c,W,H,k){
+  const h1=H*0.6,px=W/2,py=24,sc=(h1-py-26)/3;const L=this.v.L*sc;
+  c.strokeStyle=k.ink;c.lineWidth=3;c.beginPath();c.moveTo(px-70,py);c.lineTo(px+70,py);c.stroke();
+  c.lineWidth=1.5;c.beginPath();for(let x=-66;x<70;x+=10){c.moveTo(px+x,py);c.lineTo(px+x+8,py-8)}c.stroke();
+  c.setLineDash([4,6]);c.strokeStyle=k.mute;c.lineWidth=1;c.beginPath();c.moveTo(px,py);c.lineTo(px,py+L+20);c.stroke();
+  const a0=this.v.th*D2R;c.beginPath();c.arc(px,py,L,Math.PI/2-a0,Math.PI/2+a0);c.stroke();c.setLineDash([]);
+  const bx=px+L*Math.sin(this.th),by=py+L*Math.cos(this.th);
+  c.strokeStyle=k.ink;c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.stroke();
+  c.fillStyle=k.ink;c.beginPath();c.arc(px,py,5,0,7);c.fill();
+  c.fillStyle=k.acc;c.beginPath();c.arc(bx,by,16,0,7);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.arc(bx-5,by-5,5,0,7);c.fill();
+  label(c,'L = '+fmt(this.v.L,2)+' м',px+10,py+L*0.45,k);
+  const gx=48,gy=h1+20,gw=W-gx-16,gh=H-gy-30,mid=gy+gh/2,amp=Math.max(this.v.th,5)*D2R;
+  c.strokeStyle=k.line;c.lineWidth=1;c.strokeRect(gx,gy,gw,gh);c.strokeStyle=k.grid;c.beginPath();c.moveTo(gx,mid);c.lineTo(gx+gw,mid);c.stroke();
+  c.fillStyle=k.mute;c.font='13px "PT Sans",sans-serif';c.textAlign='right';c.textBaseline='middle';c.fillText('+'+this.v.th+'°',gx-6,gy+6);c.fillText('0',gx-6,mid);c.fillText('−'+this.v.th+'°',gx-6,gy+gh-6);
+  c.textAlign='left';c.textBaseline='top';c.fillText('θ(t), соңғы 10 с',gx+8,gy+gh+6);
+  c.strokeStyle=k.acc;c.lineWidth=2.5;c.beginPath();const t0=this.t-10;
+  this.hist.forEach(([t,th],i)=>{const x=gx+(t-t0)/10*gw,y=mid-th/amp*(gh/2-6);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+  if(this.paused)label(c,'Кідіртілді',W-16,20,k,'right');
+ },
+ read(){const{L,g}=this.v;return{T:fmt(2*Math.PI*Math.sqrt(L/g),2)+' с',th:fmt(this.th/D2R,1)+'°',v:fmt(Math.abs(this.w)*L,2)+' м/с',n:Math.floor(this.cross/2)+''}}
+},
+gas:{
+ init(){this.p=[];this.T0=this.v.T;this.sync()},
+ sig(){return 0.22*Math.sqrt(this.v.T/300)},
+ sync(){const N=this.v.N,wv=this.v.V/10,s=this.sig();while(this.p.length<N)this.p.push({x:Math.random()*wv,y:Math.random(),vx:gauss()*s,vy:gauss()*s});this.p.length=N},
+ onParam(k){if(k==='N')this.sync();if(k==='T'){const f=Math.sqrt(this.v.T/this.T0);for(const q of this.p){q.vx*=f;q.vy*=f}this.T0=this.v.T}if(k==='V'){const wv=this.v.V/10;for(const q of this.p)if(q.x>wv)q.x=Math.random()*wv}},
+ step(dt){const wv=this.v.V/10;for(const q of this.p){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.x<0){q.x=-q.x;q.vx=-q.vx}if(q.x>wv){q.x=2*wv-q.x;q.vx=-Math.abs(q.vx)}if(q.y<0){q.y=-q.y;q.vy=-q.vy}if(q.y>1){q.y=2-q.y;q.vy=-q.vy}}},
+ P(){return this.v.N/100*8.314*this.v.T/this.v.V},
+ draw(c,W,H,k){
+  const wide=W>=560,gw=wide?170:0,sc=Math.min((W-40-gw)/2,H-70),bx=20,by=(H-sc-22)/2,wv=this.v.V/10,bw=wv*sc;
+  c.fillStyle=k.grid;c.fillRect(bx,by,2*sc,sc);c.fillStyle=k.bg;c.fillRect(bx,by,bw,sc);
+  c.strokeStyle=k.ink;c.lineWidth=3;c.beginPath();c.moveTo(bx+bw,by);c.lineTo(bx,by);c.lineTo(bx,by+sc);c.lineTo(bx+bw,by+sc);c.stroke();
+  c.fillStyle=k.ink;c.fillRect(bx+bw,by-4,10,sc+8);c.fillRect(bx+bw+10,by+sc/2-4,Math.max(0,2*sc-bw+6),8);
+  const s=this.sig();for(const q of this.p){const sp=Math.hypot(q.vx,q.vy)/(2.2*s);const t=Math.min(1,sp);c.fillStyle=`hsl(${220-220*t} 80% ${52-6*t}%)`;c.beginPath();c.arc(bx+q.x*sc,by+q.y*sc,Math.max(3,sc/90),0,7);c.fill()}
+  const ht=(this.v.T-100)/700;c.fillStyle=`hsl(${210-200*ht} 85% 52%)`;c.fillRect(bx,by+sc+8,bw,10);
+  label(c,fmt(this.v.V,1)+' л',bx+bw/2,by+sc+34,k,'center');
+  if(wide){const cx=W-gw/2-10,cy=H/2,R=62,a0=Math.PI*0.75,a1=Math.PI*2.25,Pm=4000,fr=Math.min(1,this.P()/Pm);
+   c.lineWidth=12;c.lineCap='round';c.strokeStyle=k.grid;c.beginPath();c.arc(cx,cy,R,a0,a1);c.stroke();c.strokeStyle=k.acc;c.beginPath();c.arc(cx,cy,R,a0,a0+(a1-a0)*fr);c.stroke();c.lineCap='butt';
+   const an=a0+(a1-a0)*fr;c.strokeStyle=k.ink;c.lineWidth=3;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(an)*(R-18),cy+Math.sin(an)*(R-18));c.stroke();c.fillStyle=k.ink;c.beginPath();c.arc(cx,cy,5,0,7);c.fill();
+   c.font='700 20px Rubik,sans-serif';c.textAlign='center';c.textBaseline='top';c.fillText(fmt(this.P(),0),cx,cy+R-6);label(c,'кПа',cx,cy+R+30,k,'center');label(c,'Манометр',cx,cy-R-26,k,'center')}
+ },
+ read(){const n=this.v.N/100,P=this.P();return{n:fmt(n,2)+' моль',P:fmt(P,0)+' кПа',u:fmt(Math.sqrt(3*8.314*this.v.T/0.028),0)+' м/с',r:fmt(P*this.v.V/this.v.T,2)+' Дж/К'}}
+},
+quadratic:{
+ init(){},
+ calc(){const{a,b,c}=this.v;if(Math.abs(a)<1e-9){return{lin:true,r:Math.abs(b)<1e-9?[]:[-c/b],vx:NaN,vy:NaN,D:NaN}}const D=b*b-4*a*c,vx=-b/(2*a),vy=a*vx*vx+b*vx+c;const r=D>1e-9?[(-b-Math.sqrt(D))/(2*a),(-b+Math.sqrt(D))/(2*a)].sort((p,q)=>p-q):Math.abs(D)<=1e-9?[vx]:[];return{D,vx,vy,r}},
+ draw(c,W,H,k){
+  const q=this.calc(),sc=(W-40)/20,yr=(H-40)/2/sc;let cy=0;if(q.vy<-yr*0.8)cy=q.vy+yr*0.6;if(q.vy>yr*0.8)cy=q.vy-yr*0.6;
+  const X=x=>W/2+x*sc,Y=y=>H/2-(y-cy)*sc,st=sc>=24?1:2,ls=sc>=40?1:sc>=20?2:5;
+  c.lineWidth=1;c.strokeStyle=k.grid;c.beginPath();for(let x=-10;x<=10;x+=st){c.moveTo(X(x),0);c.lineTo(X(x),H)}
+  for(let y=Math.ceil((cy-yr)/st)*st;y<=cy+yr;y+=st){c.moveTo(0,Y(y));c.lineTo(W,Y(y))}c.stroke();
+  c.strokeStyle=k.ink;c.lineWidth=1.5;c.beginPath();c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.moveTo(X(0),0);c.lineTo(X(0),H);c.stroke();
+  c.fillStyle=k.mute;c.font='13px "PT Sans",sans-serif';c.textAlign='center';c.textBaseline='top';const ay=Math.min(H-18,Math.max(4,Y(0)+5));
+  for(let x=-10;x<=10;x+=ls)if(x)c.fillText(x<0?'−'+(-x):x+'',X(x),ay);
+  c.textAlign='right';c.textBaseline='middle';const yl=Math.ceil((cy-yr)/ls)*ls;for(let y=yl;y<=cy+yr;y+=ls)if(y)c.fillText(y<0?'−'+(-y):y+'',X(0)-6,Y(y));
+  if(!q.lin){c.setLineDash([5,6]);c.strokeStyle=k.mute;c.beginPath();c.moveTo(X(q.vx),0);c.lineTo(X(q.vx),H);c.stroke();c.setLineDash([])}
+  const{a,b}=this.v,cc=this.v.c;c.strokeStyle=k.acc;c.lineWidth=3.5;c.beginPath();for(let i=0;i<=400;i++){const x=-10.5+21*i/400,y=a*x*x+b*x+cc;const py=Math.max(-50,Math.min(H+50,Y(y)));i?c.lineTo(X(x),py):c.moveTo(X(x),py)}c.stroke();
+  for(const r of q.r){c.fillStyle=k.bg;c.strokeStyle=k.ink;c.lineWidth=2.5;c.beginPath();c.arc(X(r),Y(0),6,0,7);c.fill();c.stroke();label(c,'x = '+fmt(r,2),X(r),Y(0)+(a>=0?-12:22),k,'center')}
+  if(!q.lin){c.fillStyle=k.acc;c.beginPath();c.arc(X(q.vx),Y(q.vy),7,0,7);c.fill();label(c,'('+fmt(q.vx,2)+'; '+fmt(q.vy,2)+')',X(q.vx)+12,Y(q.vy)+(a>0?20:-12),k)}
+ },
+ read(){const{a,b,c}=this.v,q=this.calc();const t=(v,sym,first)=>{if(Math.abs(v)<1e-9)return'';const s=v<0?(first?'−':' − '):(first?'':' + ');const m=Math.abs(v);return s+(sym&&m===1?'':fmt(m,m%1?1:0))+sym};
+  let f=t(a,'x²',true);f+=t(b,'x',!f);f+=t(c,'',!f);return{f:'y = '+(f||'0'),D:q.lin?'—':fmt(q.D,2),r:q.r.length?q.r.map(r=>fmt(r,2)).join('; '):'жоқ',v:q.lin?'—':'('+fmt(q.vx,2)+'; '+fmt(q.vy,2)+')'}}
+},
+population:{
+ init(){this.paused=false;this.calc()},
+ onParam(){this.calc()},
+ calc(){const{al,be,de,ga,x0,y0}=this.v,h=0.01,Tm=60;const F=(x,y)=>[al*x-be*x*y,de*x*y-ga*y];let x=x0,y=y0;this.ser=[[0,x,y]];
+  for(let i=1;i<=Tm/h;i++){const k1=F(x,y),k2=F(x+h/2*k1[0],y+h/2*k1[1]),k3=F(x+h/2*k2[0],y+h/2*k2[1]),k4=F(x+h*k3[0],y+h*k3[1]);x+=h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);y+=h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);if(i%5===0)this.ser.push([i*h,x,y])}
+  this.Tm=Tm;this.max=Math.max(...this.ser.map(p=>Math.max(p[1],p[2])));this.mx=Math.max(...this.ser.map(p=>p[1]));this.head=0;this.hold=0},
+ step(dt){if(this.paused)return;if(this.head<this.Tm)this.head=Math.min(this.Tm,this.head+dt*6);else if((this.hold+=dt)>2){this.head=0;this.hold=0}},
+ at(){return this.ser[Math.min(this.ser.length-1,Math.round(this.head/0.05))]},
+ draw(c,W,H,k){
+  const m={l:46,r:W<520?60:80,t:20,b:34},gw=W-m.l-m.r,gh=H-m.t-m.b,Ym=nice(this.max/4)*Math.ceil(this.max/nice(this.max/4)),X=t=>m.l+t/this.Tm*gw,Y=v=>m.t+gh-v/Ym*gh,fox=k.fox;
+  const st=nice(Ym/5);c.lineWidth=1;c.strokeStyle=k.grid;c.fillStyle=k.mute;c.font='13px "PT Sans",sans-serif';c.textAlign='right';c.textBaseline='middle';
+  c.beginPath();for(let v=0;v<=Ym+1e-9;v+=st){c.moveTo(m.l,Y(v));c.lineTo(m.l+gw,Y(v));c.fillText(+v.toFixed(1)+'',m.l-8,Y(v))}c.stroke();
+  c.textAlign='center';c.textBaseline='top';const ts=W<520?20:10;for(let t=0;t<=this.Tm;t+=ts)c.fillText(t+'',X(t),m.t+gh+8);c.textAlign='right';c.textBaseline='bottom';c.fillText('уақыт',m.l+gw,m.t+gh-4);
+  const line=(idx,col,end,w,al)=>{c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=w;c.beginPath();const n=Math.min(this.ser.length-1,Math.round(end/0.05));for(let i=0;i<=n;i++){const p=this.ser[i];i?c.lineTo(X(p[0]),Y(p[idx])):c.moveTo(X(p[0]),Y(p[idx]))}c.stroke();c.globalAlpha=1};
+  line(1,k.acc,this.Tm,2,0.2);line(2,fox,this.Tm,2,0.2);line(1,k.acc,this.head,3.5,1);line(2,fox,this.head,3.5,1);
+  const p=this.at();c.strokeStyle=k.mute;c.lineWidth=1;c.beginPath();c.moveTo(X(p[0]),m.t);c.lineTo(X(p[0]),m.t+gh);c.stroke();
+  for(const[i,col,nm]of[[1,k.acc,'қоян'],[2,fox,'түлкі']]){c.fillStyle=col;c.beginPath();c.arc(X(p[0]),Y(p[i]),6,0,7);c.fill()}
+  let ly1=Y(p[1]),ly2=Y(p[2]);if(Math.abs(ly1-ly2)<18){const mid=(ly1+ly2)/2,s=ly1<ly2?-1:1;ly1=mid+9*s;ly2=mid-9*s}
+  const lx=X(p[0])+10,al=lx>W-70?'right':'left',lx2=al==='right'?X(p[0])-10:lx;
+  label(c,'қоян',lx2,ly1,k,al,'middle');label(c,'түлкі',lx2,ly2,k,al,'middle');
+ },
+ read(){const p=this.at();return{t:fmt(p[0],1),x:fmt(p[1],1),y:fmt(p[2],1),m:fmt(this.mx,1)}}
+}
+};
+
+/* ---------- build pages ---------- */
+const main=document.getElementById('main'),nav=document.getElementById('nav');
+nav.innerHTML=SIMS.map(s=>`<a href="#${s.id}" data-id="${s.id}"><small>${SUBJ[s.s]}</small><b>${s.tab}</b></a>`).join('');
+main.innerHTML=SIMS.map(s=>`<section class="view" id="v-${s.id}" hidden>
+ <div class="head band"><div class="wrap"><p class="subj">${SUBJ[s.s]}</p><h1>${s.title}</h1><p class="lead">${s.lead}</p></div></div>
+ <div class="stage band"><div class="wrap">
+  <div class="fig"><canvas id="c-${s.id}" role="img" aria-label="${s.title}"></canvas></div>
+  <aside class="panel">
+   ${s.params.map(p=>`<label class="ctl" for="i-${s.id}-${p.k}"><span class="row"><span>${p.l}</span><output id="o-${s.id}-${p.k}"></output></span><input type="range" id="i-${s.id}-${p.k}" data-k="${p.k}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.val}"></label>`).join('')}
+   <div class="btns">${s.btns.map((b,i)=>`<button type="button" data-b="${i}"${i?'':' class="pri"'}>${b.l}</button>`).join('')}</div>
+   <dl class="reads">${s.reads.map(r=>`<div><dt>${r.l}</dt><dd id="r-${s.id}-${r.k}"></dd></div>`).join('')}</dl>
+  </aside>
+ </div></div>
+ <div class="about band"><div class="wrap">${s.about}</div></div>
+</section>`).join('');
+
+for(const s of SIMS){
+ Object.assign(s,B[s.id]);s.v={};s.cv=document.getElementById('c-'+s.id);
+ const show=p=>{document.getElementById(`o-${s.id}-${p.k}`).textContent=fmt(s.v[p.k],p.d)+(p.u?' '+p.u:'')};
+ s.set=(k,val)=>{const p=s.params.find(p=>p.k===k);val=Math.min(p.max,Math.max(p.min,val));s.v[k]=val;document.getElementById(`i-${s.id}-${k}`).value=val;show(p);s.onParam&&s.onParam(k)};
+ s.setAll=o=>{for(const k in o)s.set(k,o[k])};
+ for(const p of s.params){s.v[p.k]=p.val;show(p);document.getElementById(`i-${s.id}-${p.k}`).addEventListener('input',e=>{s.v[p.k]=+e.target.value;show(p);s.onParam&&s.onParam(p.k)})}
+ const sec=document.getElementById('v-'+s.id);
+ sec.querySelectorAll('button[data-b]').forEach(b=>b.addEventListener('click',()=>s.btns[+b.dataset.b].f(s)));
+ s.init();
+}
+SIMS[0].fire();
+
+let cur=null;
+const route=()=>{const id=location.hash.slice(1);cur=SIMS.find(s=>s.id===id)||SIMS[0];
+ for(const s of SIMS)document.getElementById('v-'+s.id).hidden=s!==cur;
+ nav.querySelectorAll('a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.id===cur.id));
+ nav.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+ document.body.dataset.s=cur.s;document.title='Сим-Зертхана · '+cur.tab};
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+route();
+
+const pal={};const keys=['ink','mute','grid','line','acc','bg'];
+const colors=()=>{for(const n of keys)pal[n]=getComputedStyle(document.getElementById('k-'+n)).color;pal.fox='#e8590c';return pal};
+let last=performance.now();
+const frame=now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(cur){cur.step&&cur.step(dt);const cv=cur.cv,r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);
+  if(w&&h){if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,r.width,r.height);
+   try{cur.draw(c,r.width,r.height,colors())}catch(e){console.error(e)}
+   const o=cur.read();for(const k in o){const e=document.getElementById(`r-${cur.id}-${k}`);if(e&&e.textContent!==o[k])e.textContent=o[k]}}}
+ requestAnimationFrame(frame)};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
