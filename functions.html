@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quzuqai · Функциялар графиктері</title>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--c:#2563eb;--ink:#0f172a;--mut:#475569;--line:#d9e0ea}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{height:100%;margin:0;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px}
+.zoom button{width:52px;height:52px;font-size:28px;line-height:1;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+#pn{position:absolute;left:16px;top:16px;width:380px;transform:scale(var(--ps,1));transform-origin:0 0;max-width:calc((100% - 8px)/var(--ps,1));max-height:calc((100% - 8px)/var(--ps,1));display:flex;flex-direction:column;background:#fff;border:2px solid var(--line);border-radius:18px;box-shadow:0 10px 32px rgba(15,23,42,.2)}
+#hd{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 16px;border-bottom:2px solid var(--line);color:var(--mut);font-weight:600;cursor:grab;touch-action:none;user-select:none}
+#hd:active{cursor:grabbing}
+#hd button{margin-left:6px;width:42px;height:42px;font-size:19px;font-weight:600;line-height:1;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.min #bd{display:none}.min #hd{border-bottom:0}
+#bd{display:flex;flex-direction:column;gap:12px;padding:14px;overflow:auto}
+.card{display:grid;gap:8px;padding:12px 14px;border:2px solid var(--line);border-top:6px solid var(--c);border-radius:14px;accent-color:var(--c)}
+.ch{display:flex;align-items:center;gap:8px}
+.fm{flex:1;min-width:0;font:600 26px/1.15 Georgia,"Times New Roman",serif;color:var(--c);word-break:break-word}
+.ib{flex:none;width:40px;height:40px;font-size:22px;line-height:1;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.row b{font:italic 600 26px Georgia,serif}
+.row input[type=number]{width:100px;padding:5px 8px;font:600 20px system-ui,sans-serif;border:2px solid var(--line);border-radius:10px;color:var(--ink);background:#fff}
+.row input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;-webkit-appearance:none;appearance:none;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--line)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-11px;border-radius:50%;background:var(--c);border:4px solid #fff;box-shadow:0 0 0 2px var(--c)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--c);border:4px solid #fff;box-shadow:0 0 0 2px var(--c)}
+.nt{color:var(--mut);font-size:15px}
+input[type=color]{flex:none;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer}
+.sw{position:relative;width:40px;height:23px;flex:none}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:23px;background:var(--line);transition:background .15s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked+i{background:var(--c)}
+.sw input:checked+i:after{transform:translateX(17px)}
+#menu{position:absolute;left:16px;bottom:12px;display:flex;flex-direction:column;gap:6px;padding:10px;background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 32px rgba(15,23,42,.2)}
+#menu button{min-height:58px;padding:6px 18px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font:600 18px system-ui,sans-serif;text-align:left;cursor:pointer}
+#menu button:hover{border-color:var(--c)}
+#menu small{display:block;font:italic 600 16px Georgia,serif;color:var(--mut)}
+#gm{position:absolute;right:16px;top:16px;z-index:5;width:min(460px,calc(100% - 32px));display:grid;gap:8px;padding:14px 16px;background:#fff;border:2px solid var(--line);border-top:6px solid var(--c);border-radius:18px;box-shadow:0 10px 32px rgba(15,23,42,.2)}
+.gh{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-weight:600}
+#gf{text-align:center;font:600 40px/1.1 Georgia,"Times New Roman",serif;color:var(--c)}
+.gb{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+#gbar{display:block;height:100%;width:100%;background:var(--c);transition:width .1s linear}
+#gmsg{text-align:center;font-weight:600;font-size:20px}
+#gm.low #gbar{background:#dc2626}#gm.low #gmsg{color:#dc2626}
+#gm.ok{border-top-color:#16a34a}#gm.ok #gmsg{color:#16a34a}#gm.bad{border-top-color:#dc2626}
+#bar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:2px solid var(--line);background:#fff;overflow-x:auto}
+.sp{flex:1}
+.btn{flex:none;font:inherit;font-weight:600;font-size:18px;padding:12px 18px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}
+.btn.dng{color:#dc2626;border-color:#fecaca}
+.chip.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="cv"></canvas>
+<div class="zoom"><button id="zi" title="Үлкейту">+</button><button id="zo" title="Кішірейту">−</button><button id="zh" title="Көріністі орталыққа қайтару">⌂</button></div>
+<div id="pn" hidden>
+<div id="hd"><span>⠿ Графиктер</span><span><button id="pm" title="Панельді кішірейту">A−</button><button id="pp" title="Панельді үлкейту">A+</button><button id="cl" title="Жинау / ашу">–</button></span></div>
+<div id="bd"></div>
+</div>
+<div id="menu" hidden></div>
+<div id="gm" hidden>
+<div class="gh"><span>Мына функцияны салыңыз · <b id="gs"></b></span><button class="ib" id="gx" title="Ойыннан шығу">×</button></div>
+<div id="gf"></div>
+<div class="gb"><i id="gbar"></i></div>
+<div id="gmsg"></div>
+<button class="btn pri" id="gn" hidden>Келесі функция</button>
+</div>
+</div>
+<nav id="bar">
+<a class="btn" href="./#matematika" style="text-decoration:none">← Quzuqai</a>
+<button class="btn pri" id="add">＋ График қосу</button>
+<button class="btn" id="play">🎮 Ойын</button>
+<span class="sp"></span>
+<button class="btn chip on" id="tg">Тор</button>
+<button class="btn chip on" id="ta" hidden>Асимптоталар</button>
+<button class="btn dng" id="clr">Барлығын өшіру</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+const N=(v,d=2)=>(+v.toFixed(d)).toString().replace('.',',').replace('-','−');
+const co=(c,t)=>c===1?t:c===-1?'−'+t:N(c)+t;
+const R=1000,tp=(v,m)=>Math.round(Math.sign(v)*Math.cbrt(Math.abs(v)/m)*1000),pt=(t,m)=>Math.sign(t)*m*Math.pow(Math.abs(t)/1000,3);
+const T=[
+{name:'Сызықтық функция',ft:'y = kx + b',p:[['k',-R,R,1],['b',-R,R,0]],f:(x,v)=>v.k*x+v.b,di:1,dg:(x,y,v)=>y-v.k*x,
+ fm:v=>v.k===0?'y = '+N(v.b):'y = '+co(v.k,'x')+(v.b>0?' + '+N(v.b):v.b<0?' − '+N(-v.b):''),
+ nt:v=>(v.k>0?'k > 0: график өседі':v.k<0?'k < 0: график кемиді':'k = 0: горизонталь түзу')+'. Oy осін (0; '+N(v.b)+') нүктесінде қияды'},
+{name:'Квадраттық функция',ft:'y = ax²',p:[['a',-R,R,1]],f:(x,v)=>v.a*x*x,di:0,dg:(x,y)=>y/(x*x),
+ fm:v=>v.a===0?'y = 0':'y = '+co(v.a,'x²'),
+ nt:v=>v.a>0?'a > 0: парабола тармақтары жоғары қараған':v.a<0?'a < 0: парабола тармақтары төмен қараған':'a = 0: нөлдік функция y = 0'},
+{name:'Кубтық функция',ft:'y = ax³',p:[['a',-R,R,1]],f:(x,v)=>v.a*x*x*x,di:0,dg:(x,y)=>y/(x*x*x),
+ fm:v=>v.a===0?'y = 0':'y = '+co(v.a,'x³'),
+ nt:v=>v.a>0?'a > 0: функция өседі':v.a<0?'a < 0: функция кемиді':'a = 0: график Ox осімен беттеседі'},
+{name:'Кері пропорционалдық функция',ft:'y = k/x',hole:1,p:[['k',-R,R,1]],f:(x,v)=>v.k/x,di:0,dg:(x,y)=>y*x,
+ fm:v=>v.k===0?'y = 0':'y = '+N(v.k)+'/x',
+ nt:v=>v.k>0?'k > 0: график I және III ширектерде':v.k<0?'k < 0: график II және IV ширектерде':'k = 0: нөлдік функция, гипербола жоқ'}
+];
+const PAL=['#2563eb','#e11d48','#059669','#d97706','#7c3aed','#0891b2','#db2777','#65a30d'];
+const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage'),pn=$('pn'),FAR=1e5;
+let G=[],cnt=0,W,H,dpr=1,s=48,ox=0,oy=0,grid=true,asym=true,cur=null,drag=null,dg=null,cd=null,pin=null;
+
+function upd(g){g.$f.textContent=g.t.fm(g.v);g.$n.textContent=g.t.nt(g.v);draw()}
+function sync(){
+ pn.hidden=!G.length;$('ta').hidden=!G.some(g=>g.t.hole);
+ if(!pn.hidden)place(pn.offsetLeft,pn.offsetTop);draw()}
+function add(ti){
+ const t=T[ti],g={t,on:true,col:PAL[cnt++%PAL.length],v:{},rows:[]};
+ t.p.forEach(q=>g.v[q[0]]=q[3]);
+ const d=document.createElement('section');d.className='card';d.style.setProperty('--c',g.col);
+ d.innerHTML='<div class="ch"><label class="sw" title="Көрсету / жасыру"><input type="checkbox" checked><i></i></label><input type="color" value="'+g.col+'" title="Түсі"><div class="fm"></div><button class="ib" title="Бастапқы мән">↺</button><button class="ib" title="Графикті өшіру">×</button></div>'+
+ t.p.map(q=>'<div class="row"><b>'+q[0]+'</b><input type="number" min="'+q[1]+'" max="'+q[2]+'" step="0.1" value="'+q[3]+'"><input type="range" min="-1000" max="1000" step="1" value="'+tp(q[3],q[2])+'"></div>').join('')+'<div class="nt"></div>';
+ $('bd').append(d);g.el=d;g.$f=d.querySelector('.fm');g.$n=d.querySelector('.nt');
+ d.querySelectorAll('.row').forEach((w,i)=>{
+  const [n,r]=w.querySelectorAll('input'),q=t.p[i];g.rows.push([r,n]);
+  r.oninput=()=>{const v=cl(Math.round(pt(+r.value,q[2])*10)/10,q[1],q[2]);g.v[q[0]]=v;n.value=v;upd(g)};
+  n.oninput=()=>{let v=parseFloat(n.value);if(isNaN(v))return;v=cl(Math.round(v*100)/100,q[1],q[2]);g.v[q[0]]=v;r.value=tp(v,q[2]);upd(g)};
+  n.onchange=()=>{n.value=g.v[q[0]]};
+ });
+ const [sw,clr]=d.querySelectorAll('.ch input'),[rs,rm]=d.querySelectorAll('.ib');
+ sw.onchange=()=>{g.on=sw.checked;draw()};
+ clr.oninput=()=>{g.col=clr.value;d.style.setProperty('--c',g.col);draw()};
+ rs.onclick=()=>{t.p.forEach((q,i)=>{g.v[q[0]]=q[3];g.rows[i][0].value=tp(q[3],q[2]);g.rows[i][1].value=q[3]});upd(g)};
+ rm.onclick=()=>{d.remove();G.splice(G.indexOf(g),1);sync()};
+ G.push(g);g.$f.textContent=t.fm(g.v);g.$n.textContent=t.nt(g.v);sync();d.scrollIntoView({block:'nearest'})}
+
+T.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=t.name+'<small>'+t.ft+'</small>';b.onclick=()=>{$('menu').hidden=true;add(i)};$('menu').append(b)});
+$('add').onclick=()=>{$('menu').hidden=!$('menu').hidden};
+document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#add'))$('menu').hidden=true});
+$('clr').onclick=()=>{G.forEach(g=>g.el.remove());G=[];cnt=0;sync()};
+
+let game=null,gtm=null;const GT=45;
+function clearAll(){G.forEach(g=>g.el.remove());G=[];cnt=0;sync()}
+function rnd(M,st,z){const K=Math.round(M/st);let v;do{v=(Math.floor(Math.random()*(2*K+1))-K)*st}while(!z&&v===0);return v}
+function show(){$('gs').textContent='ұпай: '+game.sc+' · қатарынан: '+game.sk}
+function startGame(){game={sc:0,sk:0,n:0};$('gm').hidden=false;if(stage.clientWidth<900)pn.style.top='190px';nextRound()}
+function nextRound(){
+ clearAll();s=48;ox=W/2;oy=H/2;
+ const lv=Math.min(2,Math.floor(game.n/3)),M=lv?6:3,st=lv===2?.5:1,t=T[Math.floor(Math.random()*4)],v={};
+ t.p.forEach(q=>v[q[0]]=rnd(M,st,t===T[0]&&q[0]==='b'));
+ Object.assign(game,{t,v,ph:'play',t0:Date.now()});
+ $('gm').className='';$('gf').textContent=t.fm(v);$('gn').hidden=true;show();
+ clearInterval(gtm);gtm=setInterval(tick,100);tick();draw()}
+function tick(){
+ if(!game||game.ph!=='play')return;
+ const left=Math.max(0,GT-(Date.now()-game.t0)/1000);
+ $('gbar').style.width=left/GT*100+'%';$('gm').classList.toggle('low',left<=10);$('gmsg').textContent='⏱ '+Math.ceil(left)+' с';
+ if(left<=0){game.ph='lost';game.sk=0;clearInterval(gtm);$('gm').classList.add('bad');$('gmsg').textContent='⏰ Уақыт бітті. Дұрыс жауап жасыл үзік сызықпен көрсетілген';$('gn').hidden=false;show();draw()}}
+function chk(){
+ if(!game||game.ph!=='play')return;
+ if(!G.some(g=>g.on&&g.t===game.t&&g.t.p.every(q=>Math.abs(g.v[q[0]]-game.v[q[0]])<1e-6)))return;
+ const left=Math.max(0,GT-(Date.now()-game.t0)/1000),pts=10+Math.ceil(left);
+ game.ph='won';game.sc+=pts;game.sk++;game.n++;clearInterval(gtm);
+ $('gm').classList.remove('low');$('gm').classList.add('ok');$('gmsg').textContent='🎉 Дұрыс! +'+pts+' ұпай';$('gn').hidden=false;show()}
+$('play').onclick=startGame;
+$('gn').onclick=nextRound;
+$('gx').onclick=()=>{clearInterval(gtm);game=null;$('gm').hidden=true;draw()};
+function place(x,y){
+ if(pn.hidden)return;const r=pn.getBoundingClientRect();
+ pn.style.left=Math.max(0,cl(x,0,stage.clientWidth-r.width))+'px';
+ pn.style.top=Math.max(0,cl(y,0,stage.clientHeight-r.height))+'px'}
+$('hd').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;$('hd').setPointerCapture(e.pointerId);dg={x:e.clientX-pn.offsetLeft,y:e.clientY-pn.offsetTop}});
+$('hd').addEventListener('pointermove',e=>{if(dg)place(e.clientX-dg.x,e.clientY-dg.y)});
+$('hd').addEventListener('pointerup',()=>dg=null);
+$('hd').addEventListener('pointercancel',()=>dg=null);
+$('cl').onclick=()=>{const m=pn.classList.toggle('min');$('cl').textContent=m?'+':'–';place(pn.offsetLeft,pn.offsetTop)};
+let ps=1;const sc=k=>{ps=cl(ps*k,.6,1.8);document.documentElement.style.setProperty('--ps',ps);place(pn.offsetLeft,pn.offsetTop)};
+$('pm').onclick=()=>sc(1/1.15);$('pp').onclick=()=>sc(1.15);
+
+function hit(p){let b=null,bd=24;G.forEach(g=>{if(!g.on)return;const y=g.t.f((p.x-ox)/s,g.v);if(!isFinite(y))return;const d=Math.abs(oy-y*s-p.y);if(d<bd){bd=d;b=g}});return b}
+function zoom(k,x,y){const ns=cl(s*k,.2,400);k=ns/s;ox=x-(x-ox)*k;oy=y-(y-oy)*k;s=ns;draw()}
+function T_(t,x,y,al,col){cx.textAlign=al;cx.lineWidth=5;cx.strokeStyle='#fff';cx.strokeText(t,x,y);cx.fillStyle=col;cx.fillText(t,x,y)}
+
+function plot(g){
+ const f=g.t.f,hole=g.t.hole;
+ cx.beginPath();let pen=false,px=null,py=0;
+ const far=y=>oy-Math.sign(y)*FAR;
+ for(let i=-1;i<=W+1;i++){
+  const x=(i-ox)/s,y=f(x,g.v);
+  if(!isFinite(y)){pen=false;px=null;continue}
+  const Y=cl(oy-y*s,-FAR,FAR);
+  if(hole&&px!==null&&px*x<0){cx.lineTo(ox,far(py));cx.moveTo(ox,far(y));pen=true}
+  else if(!pen){cx.moveTo(i,Y);pen=true}
+  cx.lineTo(i,Y);px=x;py=y;
+ }
+ cx.strokeStyle=g.col;cx.lineWidth=4.5;cx.lineJoin='round';cx.stroke();
+}
+const ov=(a,b,c,d,r)=>a<r[0]+r[2]&&a+c>r[0]&&b<r[1]+r[3]&&b+d>r[1];
+const LX=[.78,.6,.42,.9,.25,.68,.5,.33];
+function tag(g,i,used){
+ const t=g.t.fm(g.v);cx.font='600 26px Georgia,"Times New Roman",serif';
+ const w=cx.measureText(t).width+24,h=40,pr=pn.getBoundingClientRect(),sr=stage.getBoundingClientRect(),P=[pr.left-sr.left,pr.top-sr.top,pr.width,pr.height];
+ const mine=cd&&cd.g===g,xs=mine?[cd.xg]:LX.map((_,k)=>(LX[(k+i)%LX.length]*W-ox)/s);
+ for(const x of xs){
+  const y=g.t.f(x,g.v);if(!isFinite(y))continue;
+  const X=ox+x*s,Y=oy-y*s;if(X<10||X>W-10||Y<10||Y>H-10)continue;
+  const bx=cl(X+14,6,W-w-6),by=Y-h-12<6?Y+14:Y-h-12;
+  if(!mine&&(ov(bx,by,w,h,P)||used.some(r=>ov(bx,by,w,h,r))))continue;
+  used.push([bx,by,w,h]);
+  cx.beginPath();cx.arc(X,Y,6,0,7);cx.fillStyle=g.col;cx.fill();cx.lineWidth=3;cx.strokeStyle='#fff';cx.stroke();
+  cx.beginPath();(cx.roundRect||cx.rect).call(cx,bx,by,w,h,10);cx.fillStyle='#fff';cx.fill();cx.strokeStyle=g.col;cx.lineWidth=2.5;cx.stroke();
+  cx.fillStyle=g.col;cx.textAlign='left';cx.fillText(t,bx+12,by+29);return}
+}
+
+function draw(){
+ if(W===undefined)return;
+ const GR='#e3e8ef',MU='#475569',AX='#1e293b';
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,W,H);
+ cx.font='16px system-ui,sans-serif';
+ const raw=80/s,m=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].map(v=>v*m).find(v=>v>=raw),
+  ly=cl(oy+20,20,H-8),lx=cl(ox-8,40,W-6),
+  i0=Math.ceil(-ox/s/step),i1=Math.floor((W-ox)/s/step),j0=Math.ceil((oy-H)/s/step),j1=Math.floor(oy/s/step);
+ if(grid){cx.lineWidth=1;cx.strokeStyle=GR;cx.beginPath();
+  for(let i=i0;i<=i1;i++){const X=Math.round(ox+i*step*s)+.5;cx.moveTo(X,0);cx.lineTo(X,H)}
+  for(let j=j0;j<=j1;j++){const Y=Math.round(oy-j*step*s)+.5;cx.moveTo(0,Y);cx.lineTo(W,Y)}
+  cx.stroke()}
+ for(let i=i0;i<=i1;i++)if(i)T_(N(i*step,8),ox+i*step*s,ly,'center',MU);
+ for(let j=j0;j<=j1;j++)if(j)T_(N(j*step,8),lx,oy-j*step*s+5,'right',MU);
+ cx.strokeStyle=AX;cx.lineWidth=2.2;cx.beginPath();cx.moveTo(0,oy);cx.lineTo(W,oy);cx.moveTo(ox,0);cx.lineTo(ox,H);cx.stroke();
+ T_('0',lx,ly,'right',MU);
+ cx.font='italic 600 20px Georgia,serif';
+ T_('Ox',W-10,cl(oy-10,20,H-90),'right',AX);T_('Oy',cl(ox+12,12,W-40),22,'left',AX);
+ const hg=G.find(g=>g.on&&g.t.hole);
+ if(hg&&asym){
+  cx.strokeStyle=hg.col;cx.lineWidth=2;cx.setLineDash([9,7]);cx.beginPath();cx.moveTo(0,oy);cx.lineTo(W,oy);cx.moveTo(ox,0);cx.lineTo(ox,H);cx.stroke();cx.setLineDash([]);
+  cx.font='600 17px system-ui,sans-serif';
+  T_('x = 0',cl(ox+10,4,W-170),H-12,'left',hg.col);T_('y = 0',W-80,cl(oy-36,24,H-100),'left',hg.col)}
+ G.forEach(g=>{if(g.on)plot(g)});
+ if(game&&game.ph==='lost'){cx.setLineDash([12,8]);plot({t:game.t,v:game.v,col:'#16a34a'});cx.setLineDash([])}
+ chk();
+ const used=[];G.forEach((g,i)=>{if(g.on)tag(g,i,used)});
+ if(cur&&!cd&&!(drag&&drag.m>=5)){
+  const x=Math.round((cur.x-ox)/s*100)/100;let b=null,bd=14;
+  G.forEach(g=>{if(!g.on)return;const y=g.t.f(x,g.v);if(!isFinite(y))return;const d=Math.abs(oy-y*s-cur.y);if(d<bd){bd=d;b={g,y}}});
+  if(b){
+   const X=ox+x*s,Y=oy-b.y*s,t='('+N(x)+'; '+N(b.y)+')';
+   cx.beginPath();cx.arc(X,Y,8,0,7);cx.fillStyle=b.g.col;cx.fill();cx.lineWidth=3;cx.strokeStyle='#fff';cx.stroke();
+   cx.font='600 20px system-ui,sans-serif';
+   const w=cx.measureText(t).width+20,bx=cl(X+14,4,W-w-4),by=cl(Y+14,4,H-40);
+   cx.beginPath();(cx.roundRect||cx.rect).call(cx,bx,by,w,34,9);cx.fillStyle='#fff';cx.fill();cx.strokeStyle=b.g.col;cx.lineWidth=2;cx.stroke();
+   cx.fillStyle='#0f172a';cx.textAlign='left';cx.fillText(t,bx+10,by+24)}}
+}
+
+function size(){
+ const r=cv.getBoundingClientRect(),nw=r.width,nh=r.height;
+ if(W===undefined){ox=nw/2;oy=nh/2}else{ox+=(nw-W)/2;oy+=(nh-H)/2}
+ W=nw;H=nh;dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ place(pn.offsetLeft,pn.offsetTop);draw()}
+new ResizeObserver(size).observe(cv);
+
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
+const pts=new Map(),pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);pts.set(e.pointerId,p);
+ if(pts.size===2){const [a,b]=[...pts.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s0:s,wx:(mx-ox)/s,wy:(oy-my)/s};drag=cd=null;return}
+ if(pts.size>2)return;
+ const g=hit(p);
+ if(g){const x0=(p.x-ox)/s,xg=g.t===T[0]||Math.abs(x0)>=1?x0:(Math.sign(x0)||1);cd={g,y:p.y,xg,y0:g.t.f(xg,g.v)}}
+ else drag={x:e.clientX,y:e.clientY,ox,oy,m:0}});
+cv.addEventListener('pointermove',e=>{
+ const p=pos(e);if(pts.has(e.pointerId))pts.set(e.pointerId,p);
+ if(pin&&pts.size>=2){const [a,b]=[...pts.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;s=cl(pin.s0*Math.hypot(a.x-b.x,a.y-b.y)/pin.d,.2,400);ox=mx-pin.wx*s;oy=my+pin.wy*s;draw();return}
+ cur=p;
+ if(cd){const g=cd.g,i=g.t.di,q=g.t.p[i],yt=cd.y0-(p.y-cd.y)/s;let v=g.t.dg(cd.xg,yt,g.v);if(isFinite(v)){v=cl(Math.round(v*10)/10,q[1],q[2]);g.v[q[0]]=v;g.rows[i][0].value=tp(v,q[2]);g.rows[i][1].value=v;upd(g)}return}
+ cv.style.cursor=(drag||!hit(p))?'crosshair':'ns-resize';
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));if(drag.m>=5){ox=drag.ox+dx;oy=drag.oy+dy}}
+ draw()});
+const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pin=null;if((cd||(drag&&drag.m>=5))&&e.pointerType!=='mouse')cur=null;drag=null;cd=null;draw()};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){cur=null;draw()}});
+
+$('tg').onclick=e=>{grid=!grid;e.currentTarget.classList.toggle('on',grid);draw()};
+$('ta').onclick=e=>{asym=!asym;e.currentTarget.classList.toggle('on',asym);draw()};
+$('zi').onclick=()=>zoom(1.25,W/2,H/2);
+$('zo').onclick=()=>zoom(.8,W/2,H/2);
+$('zh').onclick=()=>{s=48;ox=W/2;oy=H/2;draw()};
+</script>
+</body>
+</html>

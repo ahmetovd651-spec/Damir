@@ -4,7 +4,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const subj=k=>SUBJECTS.find(s=>s.k===k);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const LOGO=`<svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#3b2bd1"/><circle cx="18" cy="18" r="9" fill="none" stroke="#ffd43b" stroke-width="4.5"/><path d="M22 22l8 8" stroke="#ffd43b" stroke-width="4.5" stroke-linecap="round"/><circle cx="18" cy="18" r="3" fill="#fff"/></svg>`;
-const card=c=>{const s=subj(c.s);return `<a class="card" href="sim.html?id=${c.id}"><div class="th">${THUMB(c.id,s.c)}</div><b>${c.t}</b><small>${s.n} · ${c.g}</small></a>`};
+const card=c=>{const s=subj(c.s);return `<a class="card" href="${c.href||'sim.html?id='+c.id}"><div class="th">${THUMB(c.id,s.c)}</div><b>${c.t}</b><small>${s.n} · ${c.g}</small></a>`};
 
 /* header and footer */
 const page=document.body.dataset.page;

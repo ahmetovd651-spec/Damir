@@ -1,5 +1,5 @@
 /* Quzuqai: simulator engine and all simulators */
-{
+(()=>{
 const D2R=Math.PI/180,TAU=Math.PI*2;
 const fmt=(x,d=1)=>Number.isFinite(x)?x.toFixed(d).replace('.',',').replace('-','−'):'—';
 const nice=r=>{const e=10**Math.floor(Math.log10(r));const f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e};
@@ -613,7 +613,8 @@ moon:{
 
 /* ================= ENGINE ================= */
 const ID=new URLSearchParams(location.search).get('id');
-const meta=CATALOG.find(c=>c.id===ID)||CATALOG[0],S=QZ.subj(meta.s),s=Object.assign({id:meta.id,v:{}},DEF[meta.id]);
+const hit=CATALOG.find(c=>c.id===ID);if(hit&&hit.href){location.replace(hit.href);return}
+const meta=(hit&&DEF[hit.id]?hit:CATALOG[0]),S=QZ.subj(meta.s),s=Object.assign({id:meta.id,v:{}},DEF[meta.id]);
 document.body.style.setProperty('--bar',S.c);document.body.style.setProperty('--acc',`light-dark(${S.c}, color-mix(in srgb, ${S.c} 50%, white))`);
 document.title='Quzuqai · '+meta.t;
 const app=document.getElementById('app');
@@ -663,4 +664,4 @@ const frame=now=>{const dt=clamp((now-last)/1000,0,0.05);last=now;
   const o=s.read();for(const k in o){const e=document.getElementById('r-'+k);if(e&&e.textContent!==o[k])e.textContent=o[k]}}
  requestAnimationFrame(frame)};
 requestAnimationFrame(frame);
-}
+})();
