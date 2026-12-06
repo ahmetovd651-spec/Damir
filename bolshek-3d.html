@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бөлшек саяхаты 3D: өзара кері сандар</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffdf6;color:#111827;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;font-weight:800;cursor:pointer;border:2px solid #111827;border-radius:12px;background:#fff;color:#111827;padding:8px 16px;min-height:44px}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:#1f2937;color:#fff}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px}
+header h1{margin:0;font-size:clamp(22px,3vw,34px);font-weight:900}
+header div{display:flex;gap:8px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:0 16px 20px}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-content:start}
+.cell{position:relative;min-height:clamp(78px,18.5vh,150px);border:3px solid #1f2937;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 2px 36px}
+.num{position:absolute;top:4px;left:8px;font-weight:900;font-size:15px}
+.arrow{position:absolute;top:2px;right:8px;font-weight:900;font-size:19px}
+.big{font-size:clamp(20px,3.4vw,40px);font-weight:900;line-height:1}
+.lbl{font-size:clamp(10px,1.1vw,14px);font-weight:800;line-height:1.15}
+.tokens{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.tokens svg{width:clamp(16px,2.4vw,32px);height:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
+.E{background:#d4efc9;color:#14451f}.M{background:#b9d6fb;color:#102a66}.O{background:#fcd29b;color:#5c2305}
+.up{background:#fff2a8;color:#3f3000;border-style:dashed}.dn{background:#f6c3cf;color:#5f0d24;border-style:dashed}.re{background:#ddd0fa;color:#2e1065;border-style:dashed}
+.st{background:#1f2937;color:#fff}.fin{background:#5b1a8b;color:#fff}
+aside{display:flex;flex-direction:column;gap:12px}
+.panel{border:2px solid #1f2937;border-radius:16px;background:#fff;padding:12px}
+.team{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;border:2px solid transparent;font-weight:800}
+.team.active{border-color:#111827;background:#fef3c7}
+.team svg{width:28px;flex:none}
+.team span:nth-child(2){flex:1;overflow-wrap:anywhere}
+#die{display:block;margin:4px auto 10px;width:110px}
+#die.spin{animation:spin .18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#msg{text-align:center;font-weight:800;min-height:46px;margin:8px 0 0}
+details{font-size:14px;line-height:1.45}
+summary{font-weight:900;cursor:pointer;font-size:16px}
+details ul{padding-left:18px;margin:8px 0 0}
+.overlay{position:fixed;inset:0;background:#fffdf6;overflow:auto;padding:16px;z-index:5}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;max-width:1400px;margin:0 auto 14px}
+.bar h2{margin:0;font-size:26px}
+#clock{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;min-width:120px;text-align:center}
+#clock.low{color:#b91c1c}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1400px;margin:0 auto}
+@media (max-width:900px){#cards{grid-template-columns:minmax(0,1fr)}}
+.card{border:3px solid #111827;border-radius:18px;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.card .hd{padding:10px 14px;display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:19px}
+.hd.F{background:#5b1a8b;color:#fff}
+.hd.J{background:#d4efc9;color:#14451f}.hd.A{background:#b9d6fb;color:#102a66}.hd.K{background:#fcd29b;color:#5c2305}.hd.Z{background:#bdeee8;color:#0b4a44}
+.who{display:flex;align-items:center;gap:8px;padding:8px 14px;font-weight:900;font-size:18px}
+.who svg{width:26px;flex:none}
+.body{flex:1;padding:8px 14px 14px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:240px}
+.q{font-weight:700;font-size:clamp(18px,1.6vw,23px);line-height:1.9}
+.x{font-weight:800;font-size:clamp(24px,2.4vw,36px);line-height:2.2}
+.ans{margin:0 14px 10px;padding:8px;border:2px dashed #111827;border-radius:12px;background:#fef9c3;text-align:center;font-weight:700;font-size:19px;line-height:2}
+.marks{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
+.marks div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ok.sel{background:#14532d;color:#fff}.no.sel{background:#9f1239;color:#fff}
+.m{white-space:nowrap}
+.f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.76em;line-height:1.1;margin:0 1px 0 3px;position:relative;top:-.08em}
+.f>span{padding:0 3px}
+.f>span+span{border-top:2px solid currentColor}
+.box{max-width:520px;margin:4vh auto;border:3px solid #111827;border-radius:20px;background:#fff;padding:24px;text-align:center}
+.box h2{margin-top:0;font-size:30px}
+.box label{display:flex;align-items:center;gap:10px;margin:10px 0;text-align:left;font-weight:800}
+.box label input[type=text]{flex:1;min-width:0;font:inherit;padding:10px;border:2px solid #374151;border-radius:10px}
+.box input[type=radio]{width:22px;height:22px;flex:none}
+#stage{position:relative;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 50% 35%,#46598a,#141a2e 75%);height:calc(100vh - 96px);min-height:420px}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#gl:active{cursor:grabbing}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0008}
+.tag.on{border-color:#facc15;border-width:3px;width:30px;height:30px;font-size:16px}
+#badge{position:absolute;left:50%;top:7%;transform:translateX(-50%);min-width:120px;padding:4px 28px;border-radius:24px;background:#fff;border:4px solid #facc15;font-size:76px;font-weight:900;text-align:center;line-height:1.15;animation:pop .35s ease-out;pointer-events:none}
+@keyframes pop{0%{scale:.2}70%{scale:1.15}100%{scale:1}}
+.camera{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.camera button{font-size:13px;min-height:36px;padding:4px 10px;background:#ffffffe6}
+#win{background:#0b102066}
+#win .box{margin-top:10vh;box-shadow:0 20px 60px #0008}
+@media (max-width:900px){#stage{height:62vh;min-height:360px}}
+@media (prefers-reduced-motion:reduce){#badge{animation:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Бөлшек саяхаты 3D</h1>
+  <div>
+    <button id="endBtn">Уақыт бітті</button>
+    <button id="newBtn">Жаңа ойын</button>
+  </div>
+</header>
+
+<main>
+  <section id="stage" aria-label="3D ойын тақтасы">
+    <canvas id="gl" role="img" aria-label="3D ойын тақтасы, ойын тасы және фишкалар"></canvas>
+    <div id="tags" aria-hidden="true"></div>
+    <div id="badge" aria-live="polite" hidden></div>
+    <div class="camera">
+      <button id="camReset">Бастапқы көрініс</button>
+      <button id="camTop">Жоғарыдан</button>
+      <button id="soundBtn">Дыбыс: қосулы</button>
+    </div>
+  </section>
+  <aside>
+    <div class="panel">
+      <div id="roundTitle" style="font-weight:900;margin-bottom:6px">1-раунд</div>
+      <div id="teams"></div>
+    </div>
+    <div class="panel">
+      <button id="rollBtn" class="primary" style="width:100%">Сүйек лақтыру</button>
+      <button id="cardsBtn" class="primary" style="width:100%" hidden>Карточкаларды ашу</button>
+      <p id="msg" aria-live="polite"></p>
+    </div>
+    <details class="panel">
+      <summary>Ойын ережесі</summary>
+      <ul>
+        <li>Ұяшық түстері: <b>Ж</b> — жай бөлшектер, <b>А</b> — аралас сандарды көбейту, <b>К</b> — өзара кері сандар, <b>О</b> — өзара кері сандармен амалдар.</li>
+        <li>Тақтаны тышқанмен не саусақпен сүйреп бұруға, дөңгелекпен не екі саусақпен жақындатуға болады.</li>
+        <li>Үш топ кезекпен сүйек лақтырады.</li>
+        <li>Содан кейін әр топ өз карточкасын алып, бәрі бір уақытта шығарады (3 минут).</li>
+        <li>Дұрыс жауап: фишка орнында қалады. Қате жауап: раунд басындағы орнына қайтады.</li>
+        <li>АЛҒА +2 және АРТҚА −2: фишка өзі жылжиды, жаңа ұяшықтың карточкасы беріледі.</li>
+        <li>ТАҒЫ ЛАҚТЫР: сол топ сүйекті қайта лақтырады.</li>
+        <li>Мәреге жеткен топ финал есебін шығарады. Қате болса, келесі раундта сол есепті қайта тапсырады.</li>
+        <li>Бірнеше топ финалды дұрыс шығарса, «Дұрыс» деп бірінші белгіленген топ жеңеді. Сондықтан бірінші тапсырған топтан бастап белгілеңіз.</li>
+      </ul>
+    </details>
+  </aside>
+</main>
+
+<div id="setup" class="overlay">
+  <div class="box">
+    <h2>Бөлшек саяхаты</h2>
+    <p>Жай бөлшектер · аралас сандар · өзара кері сандар<br>5-сынып · 3 топ</p>
+    <p style="font-weight:800">Топ атауларын жазып, бірінші бастайтын топты белгілеңіз:</p>
+    <label><input type="radio" name="first" value="0" checked aria-label="1-топ бірінші бастайды"><input type="text" id="n0" value="1-топ" maxlength="20" aria-label="1-топтың атауы"></label>
+    <label><input type="radio" name="first" value="1" aria-label="2-топ бірінші бастайды"><input type="text" id="n1" value="2-топ" maxlength="20" aria-label="2-топтың атауы"></label>
+    <label><input type="radio" name="first" value="2" aria-label="3-топ бірінші бастайды"><input type="text" id="n2" value="3-топ" maxlength="20" aria-label="3-топтың атауы"></label>
+    <button id="startBtn" class="primary" style="width:100%;margin-top:10px">Ойынды бастау</button>
+  </div>
+</div>
+
+<div id="solve" class="overlay" hidden>
+  <div class="bar">
+    <h2 id="solveTitle"></h2>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div id="clock">3:00</div>
+      <button id="timerBtn">Таймерді бастау</button>
+      <button id="resetBtn">Қайта</button>
+      <button id="hideBtn">Тақтаны көру</button>
+    </div>
+  </div>
+  <div id="cards"></div>
+  <div style="text-align:center;margin:16px 0">
+    <button id="doneBtn" class="primary" style="font-size:20px">Раундты аяқтау</button>
+  </div>
+</div>
+
+<div id="win" class="overlay" hidden>
+  <div class="box">
+    <h2 id="winTitle"></h2>
+    <div id="winList"></div>
+    <button id="againBtn" class="primary" style="margin-top:14px">Жаңа ойын</button>
+  </div>
+</div>
+
+<script>
+// {2 1/4} -> аралас сан, {5/3} -> жай бөлшек
+const CARDS = {
+J:[
+ {id:'Ж1',q:'Есепте:',x:'{3/4} + {5/6}',a:'{9/12} + {10/12} = {19/12} = {1 7/12}'},
+ {id:'Ж2',q:'Есепте:',x:'{7/8} − {5/12}',a:'{21/24} − {10/24} = {11/24}'},
+ {id:'Ж3',q:'Есепте:',x:'{5/9} · {3/10}',a:'{1/3} · {1/2} = {1/6}'},
+ {id:'Ж4',q:'Есепте:',x:'{4/15} · {5/12} + {1/9}',a:'{1/9} + {1/9} = {2/9}'},
+ {id:'Ж5',q:'Есепте:',x:'{11/12} − {3/4} · {2/3}',a:'{11/12} − {1/2} = {5/12}'},
+ {id:'Ж6',q:'Есепте:',x:'({5/6} − {1/4}) · {12/7}',a:'{7/12} · {12/7} = 1'}
+],
+A:[
+ {id:'А1',q:'Көбейтіндіні тап:',x:'{2 1/3} · {1 1/7}',a:'{7/3} · {8/7} = {8/3} = {2 2/3}'},
+ {id:'А2',q:'Көбейтіндіні тап:',x:'{1 3/5} · {2 1/2}',a:'{8/5} · {5/2} = 4'},
+ {id:'А3',q:'Көбейтіндіні тап:',x:'{3 3/4} · {1 1/5}',a:'{15/4} · {6/5} = {9/2} = {4 1/2}'},
+ {id:'А4',q:'Көбейтіндіні тап:',x:'{2 2/5} · {2 1/12}',a:'{12/5} · {25/12} = 5'},
+ {id:'А5',q:'Көбейтіндіні тап:',x:'{4 1/2} · {1 1/9} · {1 1/5}',a:'{9/2} · {10/9} · {6/5} = 6'},
+ {id:'А6',q:'Көбейтіндіні тап:',x:'7 · {1 3/7}',a:'7 · {10/7} = 10'}
+],
+K:[
+ {id:'К1',q:'Өзара кері санды жаз:',x:'{5/8}',a:'{8/5} = {1 3/5}'},
+ {id:'К2',q:'Өзара кері санды жаз:',x:'{2 1/3}',a:'{2 1/3} = {7/3}, кері сан: {3/7}'},
+ {id:'К3',q:'Өзара кері санды жаз:',x:'9',a:'{1/9}'},
+ {id:'К4',q:'Өзара кері сандар ма? Көбейтіндісін тауып тексер:',x:'{3 1/2} және {2/7}',a:'{7/2} · {2/7} = 1. Иә, өзара кері сандар'},
+ {id:'К5',q:'Теңдеуді шеш:',x:'{4 2/3} · x = 1',a:'{14/3} · x = 1, x = {3/14}'},
+ {id:'К6',q:'Қатені тап! Айдос: «{2 1/4} санына өзара кері сан — {4 1/2}». Түсіндіріп, дұрыс жауабын жаз.',a:'Қате: {2 1/4} = {9/4}, сондықтан кері сан — {4/9}'}
+],
+Z:[
+ {id:'О1',q:'Санның және оған өзара кері санның қосындысын тап:',x:'{2/3}',a:'{2/3} + {3/2} = {4/6} + {9/6} = {13/6} = {2 1/6}'},
+ {id:'О2',q:'Санның және оған өзара кері санның айырмасын тап (үлкенінен кішісін алу):',x:'{3/5}',a:'{5/3} − {3/5} = {25/15} − {9/15} = {16/15} = {1 1/15}'},
+ {id:'О3',q:'Санның және оған өзара кері санның көбейтіндісін тап:',x:'{7 3/8}',a:'{59/8} · {8/59} = 1'},
+ {id:'О4',q:'Есепте:',x:'{4/5} · {5/4} + {2 1/2} · {2/5}',a:'1 + 1 = 2'},
+ {id:'О5',q:'Есепте:',x:'{3 1/4} · {4/13} − {1/2}',a:'1 − {1/2} = {1/2}'},
+ {id:'О6',q:'Қосындыны тап (қосылғыштар — өзара кері сандар):',x:'{1 2/5} + {5/7}',a:'{7/5} + {5/7} = {49/35} + {25/35} = {74/35} = {2 4/35}'}
+],
+F:[
+ {id:'Ф1',q:'Өрнектің мәнін тап:',x:'{3 1/2} · {2/7} + {2 2/3} · {1 1/8} − {1/2}',a:'1 + 3 − {1/2} = {3 1/2}'},
+ {id:'Ф2',q:'Өрнектің мәнін тап:',x:'({2 2/5} + {1 1/10}) · {2/7} + {5/9} · {1 4/5}',a:'{7/2} · {2/7} + 1 = 1 + 1 = 2'},
+ {id:'Ф3',q:'Өрнектің мәнін тап:',x:'{6 2/3} · {3/5} + ({1 5/6} − {7/12}) · {4 4/5}',a:'4 + {5/4} · {24/5} = 4 + 6 = 10'}
+]};
+
+const TYPES = [null,'J','K','A','up','Z','J','K','dn','A','Z','re','J','K','up','A','Z','dn','K'];
+const LABEL = {J:['Ж','Жай бөлшек'],A:['А','Аралас сан'],K:['К','Өзара кері'],Z:['О','Амалдар'],F:['Ф','Финал']};
+const FINISH = 19;
+const ORDER_ON_SCREEN = [0,1,2,3,4, 9,8,7,6,5, 10,11,12,13,14, 19,18,17,16,15];
+const SHAPES = [
+ '<path d="M20 3 L38 37 H2 Z" fill="#1d4ed8" stroke="#111827" stroke-width="2"/>',
+ '<circle cx="20" cy="20" r="18" fill="#c2410c" stroke="#111827" stroke-width="2"/>',
+ '<rect x="3" y="3" width="34" height="34" fill="#15803d" stroke="#111827" stroke-width="2"/>'
+];
+const token = i => `<svg viewBox="0 0 40 40" aria-hidden="true">${SHAPES[i]}<text x="20" y="${i===0?33:27}" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">${i+1}</text></svg>`;
+
+// ───────── 3D қозғалтқыш (таза WebGL, сыртқы кітапханасыз) ─────────
+let TIME = 1;                       // анимация жылдамдығының көбейткіші
+const tweens = new Set();
+function tween(ms, fn){
+  if(!(ms*TIME)){ fn(1); return Promise.resolve(); }
+  return new Promise(done => tweens.add({t0:null, ms:ms*TIME, fn, done}));
+}
+const wait = ms => TIME ? new Promise(r => setTimeout(r, ms*TIME)) : Promise.resolve();
+
+let audio = null, soundOn = true;
+function unlockAudio(){ try{ audio = audio || new (window.AudioContext||window.webkitAudioContext)(); audio.resume(); }catch(e){} }
+function tone(freq, dur, vol, type){
+  if(!audio || !soundOn || !TIME) return;
+  const o=audio.createOscillator(), v=audio.createGain(), n=audio.currentTime;
+  o.type=type||'sine'; o.frequency.value=freq; v.gain.setValueAtTime(vol,n); v.gain.exponentialRampToValueAtTime(.001,n+dur);
+  o.connect(v); v.connect(audio.destination); o.start(n); o.stop(n+dur);
+}
+
+// ── матрицалар (баған бойынша) ──
+const I = () => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+function mul(a,b){ const r=new Array(16); for(let c=0;c<4;c++) for(let w=0;w<4;w++) r[c*4+w]=a[w]*b[c*4]+a[4+w]*b[c*4+1]+a[8+w]*b[c*4+2]+a[12+w]*b[c*4+3]; return r; }
+const chain = (...m) => m.reduce(mul);
+const T = (x,y,z) => [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1];
+const Sc = (x,y,z) => [x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1];
+function rot(ax,a){
+  const l=Math.hypot(...ax), [x,y,z]=ax.map(v=>v/l), c=Math.cos(a), s=Math.sin(a), k=1-c;
+  return [x*x*k+c, y*x*k+z*s, z*x*k-y*s, 0,  x*y*k-z*s, y*y*k+c, z*y*k+x*s, 0,  x*z*k+y*s, y*z*k-x*s, z*z*k+c, 0,  0,0,0,1];
+}
+const RX = a => rot([1,0,0],a), RY = a => rot([0,1,0],a), RZ = a => rot([0,0,1],a);
+function normalMat(m){
+  const a=m[0],b=m[1],c=m[2],d=m[4],e=m[5],f=m[6],g=m[8],h=m[9],i=m[10];
+  const A=e*i-f*h, B=f*g-d*i, C=d*h-e*g, det=a*A+b*B+c*C || 1;
+  return [A/det,B/det,C/det, (c*h-b*i)/det,(a*i-c*g)/det,(b*g-a*h)/det, (b*f-c*e)/det,(c*d-a*f)/det,(a*e-b*d)/det];
+}
+function perspective(fov,asp,n,f){ const t=1/Math.tan(fov/2); return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0]; }
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(...a)||1; return a.map(v=>v/l);};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function lookAt(eye,at){ const z=norm(sub(eye,at)), x=norm(cross([0,1,0],z)), y=cross(z,x);
+  return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,eye),-dot(y,eye),-dot(z,eye),1]; }
+function project(m,p){ const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15]; return [(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w, (m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w]; }
+
+// ── пішіндер ──
+function roundedBox(hx,hy,hz,r){
+  const h=[hx,hy,hz], out=[], S=5;
+  const samples = e => { const a=[]; for(let i=S;i>=0;i--) a.push(-(e-r)-r*Math.tan(i/S*Math.PI/4)); for(let i=0;i<=S;i++) a.push((e-r)+r*Math.tan(i/S*Math.PI/4)); return a; };
+  for(let ax=0;ax<3;ax++) for(const sg of [-1,1]){
+    const u=(ax+1)%3, v=(ax+2)%3, us=samples(h[u]), vs=samples(h[v]);
+    const vert=(a,b)=>{ const p=[0,0,0]; p[ax]=sg*h[ax]; p[u]=a; p[v]=b;
+      const inner=p.map((c,i)=>Math.max(-(h[i]-r),Math.min(h[i]-r,c))), n=norm(sub(p,inner));
+      out.push(...inner.map((c,i)=>c+n[i]*r), ...n, 0,0); };
+    for(let i=0;i<us.length-1;i++) for(let j=0;j<vs.length-1;j++){
+      vert(us[i],vs[j]); vert(us[i+1],vs[j]); vert(us[i+1],vs[j+1]);
+      vert(us[i],vs[j]); vert(us[i+1],vs[j+1]); vert(us[i],vs[j+1]);
+    }
+  }
+  return out;
+}
+function lathe(profile,N,flat){
+  const out=[];
+  for(let s=0;s<profile.length-1;s++){
+    const [r0,y0]=profile[s], [r1,y1]=profile[s+1], l=Math.hypot(r1-r0,y1-y0)||1, nr=(y1-y0)/l, ny=-(r1-r0)/l;
+    for(let k=0;k<N;k++){
+      const a=k/N*2*Math.PI, b=(k+1)/N*2*Math.PI;
+      const vert=(r,y,ang)=>{ const na=flat?(a+b)/2:ang; const c=flat?Math.cos(Math.PI/N):1;
+        out.push(r*Math.cos(ang), y, r*Math.sin(ang), ...norm([nr*Math.cos(na), ny*c, nr*Math.sin(na)]), 0,0); };
+      vert(r0,y0,a); vert(r0,y0,b); vert(r1,y1,b); vert(r0,y0,a); vert(r1,y1,b); vert(r1,y1,a);
+    }
+  }
+  return out;
+}
+const sphereMesh = (R,cy) => lathe(Array.from({length:17},(_,i)=>{const a=-Math.PI/2+i/16*Math.PI; return [R*Math.cos(a), cy+R*Math.sin(a)];}),28);
+function quad(){ // XZ жазықтығында, 1×1
+  const v=(u,w)=>[u-.5,0,w-.5, 0,1,0, u,w];
+  return [...v(0,0),...v(1,0),...v(1,1),...v(0,0),...v(1,1),...v(0,1)];
+}
+
+function createScene(canvas, tagLayer){
+  const gl = canvas.getContext('webgl', {antialias:true, alpha:true});
+  if(!gl) return null;
+  const sh=(type,src)=>{ const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog=gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, `attribute vec3 p,n; attribute vec2 t; uniform mat4 vp,m; uniform mat3 nm; varying vec3 vn,vw; varying vec2 vt;
+    void main(){ vec4 w=m*vec4(p,1.0); vw=w.xyz; vn=nm*n; vt=t; gl_Position=vp*w; }`));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision mediump float; uniform vec3 color,eye; uniform float alpha,spec,glow; uniform int mode; uniform sampler2D tex; varying vec3 vn,vw; varying vec2 vt;
+    void main(){
+      if(mode==2){ gl_FragColor=vec4(0.0,0.0,0.0,alpha*(1.0-smoothstep(0.15,0.5,length(vt-0.5)))); return; }
+      vec3 N=normalize(vn), V=normalize(eye-vw); if(dot(N,V)<0.0) N=-N;
+      vec3 L=normalize(vec3(-0.45,0.8,0.4)); float d=max(dot(N,L),0.0);
+      if(mode==1){ vec4 s=texture2D(tex,vt); if(s.a<0.5) discard; gl_FragColor=vec4(s.rgb*(0.88+0.15*d),1.0); return; }
+      vec3 c=color*(0.46+0.12*N.y+0.5*d)+vec3(spec*pow(max(dot(N,normalize(L+V)),0.0),40.0))+color*glow;
+      gl_FragColor=vec4(c,1.0); }`));
+  gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const A={}, U={};
+  ['p','n','t'].forEach(k=>{A[k]=gl.getAttribLocation(prog,k); gl.enableVertexAttribArray(A[k]);});
+  ['vp','m','nm','color','eye','alpha','spec','glow','mode','tex'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));
+  const mesh = data => { const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW); return {b, n:data.length/8}; };
+  const hex = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+  function draw(ms, model, color, o={}){
+    gl.bindBuffer(gl.ARRAY_BUFFER, ms.b);
+    gl.vertexAttribPointer(A.p,3,gl.FLOAT,false,32,0); gl.vertexAttribPointer(A.n,3,gl.FLOAT,false,32,12); gl.vertexAttribPointer(A.t,2,gl.FLOAT,false,32,24);
+    gl.uniformMatrix4fv(U.m,false,model); gl.uniformMatrix3fv(U.nm,false,normalMat(model));
+    gl.uniform3fv(U.color, hex(color||'#ffffff'));
+    gl.uniform1i(U.mode, o.mode||0); gl.uniform1f(U.spec, o.spec??.18); gl.uniform1f(U.alpha, o.alpha??1); gl.uniform1f(U.glow, o.glow||0);
+    if(o.tex) gl.bindTexture(gl.TEXTURE_2D, o.tex);
+    gl.drawArrays(gl.TRIANGLES,0,ms.n);
+  }
+
+  // ── орналасу ──
+  const STEP=2.3, TOP=0.44, TRAY_Z=6.85, DH=0.75, DR=0.22, SLOT=[-0.6,0,0.6];
+  const cellXZ = n => { const idx=ORDER_ON_SCREEN.indexOf(n); return [(idx%5-2)*STEP, (Math.floor(idx/5)-1.5)*STEP]; };
+  const slot = (g,n) => { const [x,z]=cellXZ(n); return [x+SLOT[g], TOP, z+0.52]; };
+
+  const M = {
+    slab: roundedBox(6.1,0.35,4.95,0.25), tile: roundedBox(1.02,0.22,1.02,0.12),
+    trayFloor: roundedBox(4.3,0.12,1.85,0.08), railX: roundedBox(4.55,0.28,0.17,0.12), railZ: roundedBox(0.17,0.28,1.85,0.12),
+    die: roundedBox(DH,DH,DH,DR), pip: lathe([[0,0.004],[0.125,0.004]],24),
+    body: lathe([[0,0],[0.3,0],[0.31,0.07],[0.27,0.13],[0.19,0.17],[0.11,0.5],[0.21,0.55],[0.21,0.61],[0,0.61]],32),
+    heads: [ lathe([[0,0.62],[0.38,0.62],[0,1.22]],4,true), sphereMesh(0.27,0.86), roundedBox(0.22,0.22,0.22,0.05) ],
+    ring: lathe([[0.34,0.02],[0.47,0.02]],40), pole: lathe([[0.05,0],[0.05,2.1],[0,2.1]],12), knob: sphereMesh(0.11,2.15),
+    flag: [0,2.05,0, 0,0,1, 0,0,  -0.9,1.75,0, 0,0,1, 0,0,  0,1.45,0, 0,0,1, 0,0], quad: quad()
+  };
+  for(const k in M) M[k] = k==='heads' ? M[k].map(mesh) : mesh(M[k]);
+  const COLORS = ['#2563eb','#ea580c','#16a34a'];
+
+  // ── ұяшықтардың жазулары ──
+  const STYLE = {J:['#d4efc9','#5c9a4c','#14451f'], A:['#b9d6fb','#4a78bd','#102a66'], K:['#fcd29b','#c27b2a','#5c2305'], Z:['#bdeee8','#3f9d94','#0b4a44'],
+    up:['#fff2a8','#bfa21c','#3f3000'], dn:['#f6c3cf','#b84a66','#5f0d24'], re:['#ddd0fa','#7359bd','#2e1065'], st:['#263247','#0f1626','#ffffff'], fin:['#6d22a6','#3c1160','#ffffff']};
+  const styleKey = n => n===0?'st':n===FINISH?'fin':TYPES[n];
+  function tileTexture(n){
+    const key = styleKey(n), [bg,,ink]=STYLE[key];
+    const c=document.createElement('canvas'); c.width=c.height=512; const x=c.getContext('2d');
+    x.fillStyle=bg; x.beginPath(); x.moveTo(40,0); x.arcTo(512,0,512,512,40); x.arcTo(512,512,0,512,40); x.arcTo(0,512,0,0,40); x.arcTo(0,0,512,0,40); x.fill();
+    x.fillStyle=ink; x.textAlign='center'; x.textBaseline='middle';
+    const text=(s,px,py,size)=>{ x.font=`900 ${size}px system-ui, "Segoe UI", Arial, sans-serif`; x.fillText(s,px,py,480); };
+    if(n>0&&n<FINISH) text(String(n),66,66,76);
+    if(n!==FINISH){ const row=Math.floor(ORDER_ON_SCREEN.indexOf(n)/5);
+      text(n%5===4?'↓':row%2===0?'→':'←',444,66,88); }
+    if(n===0){ text('СТАРТ',256,210,112); }
+    else if(n===FINISH){ text('МӘРЕ',256,210,128); }
+    else if(LABEL[TYPES[n]]){ text(LABEL[TYPES[n]][0],256,160,200); text(LABEL[TYPES[n]][1],256,306,58); }
+    else { const w = key==='up'?['АЛҒА','+2']:key==='dn'?['АРТҚА','−2']:['ТАҒЫ','ЛАҚТЫР']; text(w[0],256,172,96); text(w[1],256,282,96); }
+    const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    const an=gl.getExtension('EXT_texture_filter_anisotropic'); if(an) gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
+    return t;
+  }
+  const TILES = Array.from({length:FINISH+1},(_,n)=>({n, tex:tileTexture(n), side:STYLE[styleKey(n)][1], press:0}));
+
+  // ── ойын тасы ──
+  // бет → сол бетті үстіне шығаратын бұрылыс; 1↔6, 2↔5, 3↔4
+  const FACE_UP = {1:I(), 6:RX(Math.PI), 2:RX(-Math.PI/2), 5:RX(Math.PI/2), 3:RZ(Math.PI/2), 4:RZ(-Math.PI/2)};
+  const FACE_PLACE = {1:I(), 6:RX(Math.PI), 2:RX(Math.PI/2), 5:RX(-Math.PI/2), 3:RZ(-Math.PI/2), 4:RZ(Math.PI/2)};
+  const a=0.35, PIPS = {1:[[0,0]], 2:[[-a,-a],[a,a]], 3:[[-a,-a],[0,0],[a,a]], 4:[[-a,-a],[a,-a],[-a,a],[a,a]],
+    5:[[-a,-a],[a,-a],[0,0],[-a,a],[a,a]], 6:[[-a,-a],[a,-a],[-a,0],[a,0],[-a,a],[a,a]]};
+  const die = {x:0, z:TRAY_Z, lift:0, R:chain(RY(0.4),FACE_UP[5])};
+  const dieY = () => (DH-DR)*(Math.abs(die.R[1])+Math.abs(die.R[5])+Math.abs(die.R[9]))+DR+die.lift;
+
+  const pieces = [0,1,2].map(g=>{ const p=slot(g,0); return {x:p[0],y:p[1],z:p[2],sy:1,spin:0}; });
+  const tags = [0,1,2].map(g=>{ const d=document.createElement('div'); d.className='tag'; d.style.background=COLORS[g]; d.textContent=g+1; tagLayer.appendChild(d); return d; });
+  let active=-1, confettiBits=[];
+
+  // ── камера ──
+  const FOV=34*Math.PI/180;
+  const user={yaw:0, pitch:0.98, zoom:1};
+  let focus={type:'all'}, cam=null, W=1, H=1, VP=I();
+  const eyeOf = c => [c.t[0]+c.d*Math.cos(c.p)*Math.sin(c.yaw), c.t[1]+c.d*Math.sin(c.p), c.t[2]+c.d*Math.cos(c.p)*Math.cos(c.yaw)];
+  const vpOf = c => mul(perspective(FOV,W/H,0.5,300), lookAt(eyeOf(c),c.t));
+  const BOUNDS=[]; for(const x of [-6.45,6.45]) for(const [y,z] of [[-0.6,-5.1],[1.8,-4.6],[-0.6,5],[0.6,8.95],[-0.2,8.95]]) BOUNDS.push([x*(z>6?0.66:1),y,z]);
+  function overviewCam(){
+    const c={t:[0,0,1.8], yaw:user.yaw, p:user.pitch, d:30};
+    for(let k=0;k<5;k++){
+      let lo=6, hi=200;
+      for(let i=0;i<24;i++){ c.d=(lo+hi)/2; const m=vpOf(c); const fits=BOUNDS.every(p=>{const q=project(m,p); return Math.abs(q[0])<0.97&&Math.abs(q[1])<0.95;}); if(fits) hi=c.d; else lo=c.d; }
+      c.d=hi; const ys=BOUNDS.map(p=>project(vpOf(c),p)[1]); c.t[2]-=(Math.max(...ys)+Math.min(...ys))/2*c.d*0.2;
+    }
+    return c;
+  }
+  let over=null;
+  function goalCam(){
+    over = over || overviewCam();
+    const c={t:over.t.slice(), yaw:user.yaw, p:user.pitch, d:over.d*user.zoom};
+    if(focus.type==='die'){ c.t=[0.6,0.6,TRAY_Z-0.3]; c.p=0.82; c.d=Math.max(13, over.d*0.46); }
+    if(focus.type==='piece'){ const q=pieces[focus.g]; c.t=[over.t[0]*0.5+q.x*0.5, 0.3, over.t[2]*0.5+q.z*0.5]; c.d=over.d*user.zoom*0.74; }
+    return c;
+  }
+
+  const pointers=new Map(); let pinch=0;
+  canvas.addEventListener('pointerdown',e=>{ canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId,[e.clientX,e.clientY]); pinch=0; });
+  const drop=e=>{ pointers.delete(e.pointerId); pinch=0; };
+  canvas.addEventListener('pointerup',drop); canvas.addEventListener('pointercancel',drop);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  canvas.addEventListener('pointermove',e=>{
+    const old=pointers.get(e.pointerId); if(!old) return;
+    pointers.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pointers.size===1){ user.yaw=clamp(user.yaw-(e.clientX-old[0])*0.006,-1.2,1.2); user.pitch=clamp(user.pitch+(e.clientY-old[1])*0.005,0.5,1.45); over=null; }
+    else { const [p,q]=[...pointers.values()], d=Math.hypot(p[0]-q[0],p[1]-q[1]); if(pinch) user.zoom=clamp(user.zoom*pinch/d,0.55,1.5); pinch=d; }
+  });
+  canvas.addEventListener('wheel',e=>{ e.preventDefault(); user.zoom=clamp(user.zoom*(e.deltaY>0?1.08:0.92),0.55,1.5); },{passive:false});
+
+  function resize(){
+    const r=canvas.getBoundingClientRect(), k=Math.min(window.devicePixelRatio||1,2);
+    W=Math.max(1,r.width); H=Math.max(1,r.height); canvas.width=W*k; canvas.height=H*k; gl.viewport(0,0,canvas.width,canvas.height); over=null;
+  }
+  new ResizeObserver(resize).observe(canvas); resize();
+
+  const shadow=(x,y,z,s,al)=>draw(M.quad, chain(T(x,y,z),Sc(s,1,s)), '#000000', {mode:2, alpha:al});
+
+  function render(now){
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    VP=vpOf(cam); gl.uniformMatrix4fv(U.vp,false,VP); gl.uniform3fv(U.eye,eyeOf(cam)); gl.uniform1i(U.tex,0);
+    draw(M.slab, T(0,-0.36,0), '#8a5a32');
+    TILES.forEach(t=>{ const [x,z]=cellXZ(t.n), dy=-t.press;
+      draw(M.tile, T(x,0.22+dy,z), t.side);
+      draw(M.quad, chain(T(x,TOP+0.006+dy,z),Sc(1.9,1,1.9)), null, {mode:1, tex:t.tex});
+    });
+    draw(M.trayFloor, T(0,-0.24,TRAY_Z), '#14705a', {spec:0});
+    [-1,1].forEach(s=>{ draw(M.railX, T(0,-0.08,TRAY_Z+s*1.95), '#a8713f'); draw(M.railZ, T(s*4.38,-0.08,TRAY_Z), '#a8713f'); });
+
+    // мәре туы
+    const [fx,fz]=cellXZ(FINISH), flagM=T(fx-0.86,TOP,fz-0.3);
+    draw(M.pole, flagM, '#e5e7eb', {spec:.5}); draw(M.knob, flagM, '#fbbf24', {spec:.7});
+    draw(M.flag, chain(flagM,RY(Math.sin(now/420)*0.35)), '#ef4444', {glow:.12});
+
+    // көлеңкелер
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    pieces.forEach(p=>{ const h=Math.max(0,p.y-TOP); shadow(p.x+0.1,TOP+0.014,p.z-0.04, 0.95+h*0.15, Math.max(0.12,0.55-h*0.14)); });
+    shadow(die.x+0.18,0.006,die.z-0.1, 2.5+die.lift*0.3, Math.max(0.12,0.55-die.lift*0.08));
+    gl.depthMask(true); gl.disable(gl.BLEND);
+
+    pieces.forEach((p,g)=>{
+      if(g===active){ const s=1+Math.sin(now/180)*0.1; draw(M.ring, chain(T(p.x,TOP+0.02,p.z),Sc(s,1,s)), '#facc15', {glow:.5}); }
+      const base=chain(T(p.x,p.y,p.z), RY(p.spin), Sc(1+(1-p.sy)*0.6, p.sy, 1+(1-p.sy)*0.6));
+      draw(M.body, base, COLORS[g], {spec:.45});
+      const head = g===2 ? chain(base,T(0,0.83,0),RY(0.6)) : g===0 ? chain(base,RY(Math.PI/4+0.3)) : base;
+      draw(M.heads[g], head, COLORS[g], {spec:.55, glow:g===active?.12:0});
+    });
+
+    const dm=chain(T(die.x,dieY(),die.z), die.R);
+    draw(M.die, dm, '#fdfaf2', {spec:.35, glow:.05});
+    for(let f=1;f<=6;f++) PIPS[f].forEach(([px,pz])=>{
+      const k=f===1?1.6:1;
+      draw(M.pip, chain(dm, FACE_PLACE[f], T(px,DH,pz), Sc(k,1,k)), f===1?'#dc2626':'#111827', {spec:.15});
+    });
+    confettiBits.forEach(c=>draw(M.quad, chain(T(c.x,c.y,c.z), rot(c.ax,c.a), Sc(0.26,1,0.16)), c.color, {glow:.25}));
+
+    pieces.forEach((p,g)=>{ const q=project(VP,[p.x,p.y+1.55*p.sy,p.z]);
+      tags[g].style.transform=`translate(${(q[0]+1)/2*W}px, ${(1-q[1])/2*H}px) translate(-50%,-100%)`;
+      tags[g].classList.toggle('on', g===active);
+    });
+  }
+
+  let last=null;
+  function frame(now){
+    const dt=Math.min(0.05,(now-(last??now))/1000); last=now;
+    tweens.forEach(w=>{ if(w.t0===null) w.t0=now; const t=Math.min(1,(now-w.t0)/w.ms); w.fn(t); if(t>=1){ tweens.delete(w); w.done(); } });
+    confettiBits.forEach(c=>{ c.vy-=5*dt; c.vy=Math.max(c.vy,-2.6); c.x+=c.vx*dt; c.y+=c.vy*dt; c.z+=c.vz*dt; c.a+=c.w*dt; });
+    confettiBits=confettiBits.filter(c=>c.y>-1);
+    const g=goalCam(), k=cam?1-Math.exp(-dt*(pointers.size?16:4.5)):1;
+    if(!cam) cam=g; else { ['yaw','p','d'].forEach(n=>cam[n]+=(g[n]-cam[n])*k); cam.t=cam.t.map((v,i)=>v+(g.t[i]-v)*k); }
+    render(now);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  async function jump(g, to, ms, height, spins){
+    const p=pieces[g], from=[p.x,p.y,p.z], dest=slot(g,to);
+    await tween(ms, t=>{ const e=t*t*(3-2*t); p.x=lerp(from[0],dest[0],e); p.z=lerp(from[2],dest[2],e); p.y=lerp(from[1],dest[1],t)+Math.sin(Math.PI*t)*height; p.sy=1+Math.sin(Math.PI*t)*0.1; p.spin=spins*2*Math.PI*e; });
+    p.spin=0;
+    tone(300+to*18, 0.12, 0.18, 'triangle');
+    await tween(130, t=>{ p.sy=1-Math.sin(Math.PI*t)*0.24; TILES[to].press=Math.sin(Math.PI*t)*0.09; });
+    p.sy=1; TILES[to].press=0;
+  }
+
+  return {
+    setActive(g){ active=g; },
+    overview(){ focus={type:'all'}; },
+    place(g,n){ const s=slot(g,n); Object.assign(pieces[g],{x:s[0],y:s[1],z:s[2],sy:1,spin:0}); },
+    reset(){ tweens.clear(); confettiBits=[]; active=-1; focus={type:'all'}; TILES.forEach(t=>t.press=0); [0,1,2].forEach(g=>this.place(g,0));
+      Object.assign(die,{x:0,z:TRAY_Z,lift:0,R:chain(RY(0.4),FACE_UP[5])}); },
+    resetCamera(){ Object.assign(user,{yaw:0,pitch:0.98,zoom:1}); over=null; focus={type:'all'}; },
+    topView(){ Object.assign(user,{yaw:0,pitch:1.45,zoom:1}); over=null; focus={type:'all'}; },
+    async throwDie(value){
+      focus={type:'die'};
+      const target=chain(RY((Math.random()-0.5)*0.7), FACE_UP[value]);
+      const axis=[0.5+Math.random()*0.5, Math.random()*0.6-0.3, -0.6-Math.random()*0.5];
+      const turns=Math.PI*(5+Math.random()*2.5);
+      const lx=Math.random()*2.2-0.2, lz=TRAY_Z+(Math.random()-0.5)*0.7, sx=lx-3.4, sz=TRAY_Z+(Math.random()-0.5)*0.5;
+      const hop=(t,a,b,h)=>{ const u=(t-a)/(b-a); return 4*h*u*(1-u); };
+      let bounced=0; const hits=[0.4,0.68,0.86];
+      await tween(2300, t=>{
+        const e=1-Math.pow(1-t,2.3);
+        die.R=mul(rot(axis,(1-e)*turns), target);
+        die.x=lerp(sx,lx,e); die.z=lerp(sz,lz,e);
+        die.lift = t<0.4 ? 3.8*(1-Math.pow(t/0.4,2)) : t<0.68 ? hop(t,0.4,0.68,1.7) : t<0.86 ? hop(t,0.68,0.86,0.6) : t<0.96 ? hop(t,0.86,0.96,0.14) : 0;
+        while(bounced<hits.length && t>=hits[bounced]){ tone(170+Math.random()*60, 0.09, 0.3-bounced*0.07, 'square'); bounced++; }
+      });
+      die.R=target; die.lift=0;
+    },
+    async hop(g, from, to){
+      const dir=Math.sign(to-from); if(!dir) return;
+      focus={type:'piece', g};
+      for(let c=from+dir; c!==to+dir; c+=dir) await jump(g,c,330,1.15,0);
+    },
+    async flyBack(g, to){ focus={type:'piece', g}; await jump(g,to,1100,3.4,1); },
+    confetti(){
+      const colors=['#ef4444','#facc15','#22c55e','#3b82f6','#a855f7','#fb923c'];
+      confettiBits=Array.from({length:220},(_,i)=>({x:(Math.random()-0.5)*14, y:3+Math.random()*7, z:(Math.random()-0.5)*9+1, vx:(Math.random()-0.5)*1.4, vy:Math.random(), vz:(Math.random()-0.5)*1.4,
+        ax:[Math.random(),Math.random(),Math.random()+0.1], a:Math.random()*6, w:3+Math.random()*6, color:colors[i%colors.length]}));
+    },
+    // тексеруге арналған: ойын тасының қай беті үстінде тұр
+    topFace(){ const N={1:[0,1,0],6:[0,-1,0],2:[0,0,1],5:[0,0,-1],3:[1,0,0],4:[-1,0,0]}; let best=0,val=-2;
+      for(const f in N){ const v=N[f], y=die.R[1]*v[0]+die.R[5]*v[1]+die.R[9]*v[2]; if(y>val){val=y;best=+f;} } return best; },
+    piece(g){ return pieces[g]; }, slot
+  };
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = s => s.replace(/\{(?:(\d+) )?(\d+)\/(\d+)\}/g, (_,w,n,d) => `<span class="m">${w||''}<span class="f"><span>${n}</span><span>${d}</span></span></span>`);
+
+let S = null, gameNo = 0;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function newState(names, first){
+  return {names, order:[first,(first+1)%3,(first+2)%3], pos:[0,0,0], start:[0,0,0], turn:0, round:1, phase:'roll', busy:false,
+    cards:[null,null,null], marks:[null,null,null], shown:[false,false,false], finals:[null,null,null], correctSeq:[],
+    decks:{J:[],A:[],K:[],Z:[],F:[]}};
+}
+
+function draw(k){
+  if(!S.decks[k].length) S.decks[k] = shuffle(CARDS[k].filter(c => !S.cards.includes(c)));
+  return S.decks[k].pop();
+}
+
+function skipFinished(){ while(S.turn<3 && S.start[S.order[S.turn]]===FINISH) S.turn++; }
+
+function beginRound(){
+  S.start = S.pos.slice(); S.turn = 0; S.phase = 'roll';
+  S.cards = [null,null,null]; S.marks = [null,null,null]; S.shown = [false,false,false]; S.correctSeq = [];
+  skipFinished();
+  if(S.turn>=3) prepareCards();
+}
+
+function prepareCards(){
+  S.order.forEach(g => {
+    if(S.pos[g]===FINISH){ S.finals[g] = S.finals[g] || draw('F'); S.cards[g] = S.finals[g]; }
+    else S.cards[g] = draw(TYPES[S.pos[g]]);
+  });
+  S.phase = 'solve';
+  resetTimer();
+}
+
+let V = null;
+
+async function roll(){
+  if(!S || S.busy || S.phase!=='roll') return;
+  unlockAudio();
+  const game = gameNo, g = S.order[S.turn], name = S.names[g];
+  S.busy = true; render(); $('msg').textContent = `${name} лақтырып жатыр…`;
+  const d = 1+Math.floor(Math.random()*6);
+  await V.throwDie(d); if(game!==gameNo) return;
+  $('badge').textContent = d; $('badge').hidden = false; tone(660,0.25,0.2);
+  await wait(1100); if(game!==gameNo) return;
+  $('badge').hidden = true;
+  let text = `${name}: ${d} түсті.`; $('msg').textContent = text;
+  let from = S.pos[g];
+  const to = Math.min(from+d, FINISH);
+  await V.hop(g, from, to); if(game!==gameNo) return;
+  S.pos[g] = to;
+  const t = TYPES[to];
+  if(t==='up' || t==='dn'){
+    text += t==='up' ? ' АЛҒА +2!' : ' АРТҚА −2!';
+    $('msg').textContent = text; tone(t==='up'?880:200,0.35,0.2);
+    await wait(700); if(game!==gameNo) return;
+    const next = to + (t==='up' ? 2 : -2);
+    await V.hop(g, to, next); if(game!==gameNo) return;
+    S.pos[g] = next;
+  }
+  await wait(450); if(game!==gameNo) return;
+  V.overview();
+  S.busy = false;
+  if(t==='re'){ text += ' Тағы лақтырыңдар!'; }
+  else {
+    if(S.pos[g]===FINISH) text += ' Мәреге жетті!';
+    S.turn++; skipFinished();
+    if(S.turn>=3){ prepareCards(); text += ' Енді карточкаларды ашыңыз.'; }
+  }
+  $('msg').textContent = text; render();
+}
+
+function render(){
+  if(!S) return;
+  const active = S.phase==='roll' ? S.order[S.turn] : -1;
+  V.setActive(active);
+  $('roundTitle').textContent = `${S.round}-раунд`;
+  $('teams').innerHTML = S.order.map(g => `<div class="team ${g===active?'active':''}">${token(g)}<span>${esc(S.names[g])}</span><span>${S.pos[g]===FINISH?'Мәре':S.pos[g]===0?'Старт':S.pos[g]+'-ұяшық'}</span></div>`).join('');
+  $('rollBtn').hidden = S.phase!=='roll';
+  $('rollBtn').disabled = S.busy;
+  $('rollBtn').textContent = active>=0 ? `Сүйек лақтыру: ${S.names[active]}` : 'Сүйек лақтыру';
+  $('cardsBtn').hidden = S.phase!=='solve';
+}
+
+function renderCards(){
+  $('solveTitle').textContent = `${S.round}-раунд: есеп шығару`;
+  $('cards').innerHTML = S.order.map(g => {
+    const c = S.cards[g], k = Object.keys(CARDS).find(key => CARDS[key].includes(c));
+    const q = c.q || (c.x ? 'Өрнектің мәнін тап:' : '');
+    return `<article class="card">
+      <div class="who">${token(g)}<span>${esc(S.names[g])}</span></div>
+      <div class="hd ${k}"><span>${LABEL[k][1]}</span><span>${c.id}</span></div>
+      <div class="body"><div class="q">${fmt(q)}</div>${c.x?`<div class="x">${fmt(c.x)}</div>`:''}</div>
+      ${S.shown[g]?`<div class="ans">${fmt(c.a)}</div>`:''}
+      <div class="marks">
+        <button data-act="show" data-g="${g}">${S.shown[g]?'Жауапты жасыру':'Жауапты көрсету (мұғалім)'}</button>
+        <div><button class="ok ${S.marks[g]===true?'sel':''}" aria-pressed="${S.marks[g]===true}" data-act="ok" data-g="${g}">✓ Дұрыс</button>
+        <button class="no ${S.marks[g]===false?'sel':''}" aria-pressed="${S.marks[g]===false}" data-act="no" data-g="${g}">✗ Қате</button></div>
+      </div></article>`;
+  }).join('');
+  $('doneBtn').disabled = S.marks.includes(null);
+}
+
+function openCards(){ renderCards(); $('solve').hidden = false; $('solve').scrollTop = 0; }
+
+$('cards').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if(!b) return;
+  const g = +b.dataset.g, act = b.dataset.act;
+  if(act==='show') S.shown[g] = !S.shown[g];
+  else {
+    const val = act==='ok';
+    if(S.marks[g]!==val){
+      S.marks[g] = val;
+      S.correctSeq = S.correctSeq.filter(i => i!==g);
+      if(val) S.correctSeq.push(g);
+    }
+  }
+  renderCards();
+});
+
+async function finishRound(){
+  if(!S || S.phase!=='solve' || S.marks.includes(null)) return;
+  stopTimer();
+  const game = gameNo;
+  const winner = S.correctSeq.find(g => S.pos[g]===FINISH);
+  S.phase = 'moving'; S.busy = true; $('solve').hidden = true; render();
+  for(const g of S.order){
+    if(S.marks[g]===false && S.pos[g]!==FINISH && S.pos[g]!==S.start[g]){
+      $('msg').textContent = `${S.names[g]}: жауап қате, орнына қайтады.`;
+      await wait(400); if(game!==gameNo) return;
+      await V.flyBack(g, S.start[g]); if(game!==gameNo) return;
+      S.pos[g] = S.start[g];
+      await wait(300); if(game!==gameNo) return;
+    }
+  }
+  S.busy = false; V.overview();
+  if(winner!==undefined){ showWin([winner], 'Жеңімпаз'); return; }
+  S.round++; beginRound();
+  $('msg').textContent = 'Жаңа раунд басталды.';
+  render();
+  if(S.phase==='solve') openCards();
+}
+
+function showWin(winners, word){
+  S.phase = 'over'; stopTimer(); render();
+  $('winTitle').textContent = `${word}: ${winners.map(g=>S.names[g]).join(', ')}!`;
+  const rank = [0,1,2].sort((a,b) => (winners.includes(b)-winners.includes(a)) || (S.pos[b]-S.pos[a]));
+  $('winList').innerHTML = rank.map(g => `<div class="team">${token(g)}<span>${esc(S.names[g])}</span><span>${S.pos[g]===FINISH?'Мәре':S.pos[g]+'-ұяшық'}</span></div>`).join('');
+  V.overview(); V.confetti(); [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.3,0.2,'triangle'), i*160));
+  $('win').hidden = false;
+}
+
+// Таймер
+let left = 180, tick = null, endAt = 0;
+function paintClock(){ $('clock').textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`; $('clock').classList.toggle('low', left<=30); }
+function stopTimer(){ clearInterval(tick); tick = null; $('timerBtn').textContent = left<180 && left>0 ? 'Жалғастыру' : 'Таймерді бастау'; }
+function resetTimer(){ left = 180; stopTimer(); paintClock(); }
+function beep(){
+  if(!audio || !soundOn) return;
+  [0,.35,.7].forEach(t => { const o=audio.createOscillator(), v=audio.createGain(); o.frequency.value=880; v.gain.value=.2; o.connect(v); v.connect(audio.destination); o.start(audio.currentTime+t); o.stop(audio.currentTime+t+.22); });
+}
+function toggleTimer(){
+  if(tick){ stopTimer(); return; }
+  if(left<=0) left = 180;
+  unlockAudio();
+  endAt = Date.now() + left*1000;
+  tick = setInterval(() => { left = Math.max(0, Math.ceil((endAt-Date.now())/1000)); paintClock(); if(!left){ stopTimer(); beep(); } }, 250);
+  $('timerBtn').textContent = 'Тоқтату'; paintClock();
+}
+
+// Кездейсоқ басып қалмау үшін екі рет басу
+function twice(btn, action){
+  const label = btn.textContent; let armed = null;
+  btn.addEventListener('click', () => {
+    if(armed){ clearTimeout(armed); armed=null; btn.textContent=label; action(); return; }
+    btn.textContent = 'Растау үшін тағы басыңыз';
+    armed = setTimeout(() => { armed=null; btn.textContent=label; }, 3000);
+  });
+}
+
+function toSetup(){
+  gameNo++; S = null; resetTimer();
+  V.reset(); $('badge').hidden = true;
+  $('solve').hidden = true; $('win').hidden = true; $('setup').hidden = false;
+  $('msg').textContent = ''; $('teams').innerHTML = ''; render();
+}
+
+$('startBtn').onclick = () => {
+  const names = [0,1,2].map(i => $('n'+i).value.trim() || `${i+1}-топ`);
+  S = newState(names, +document.querySelector('input[name=first]:checked').value);
+  beginRound(); $('setup').hidden = true; render();
+};
+$('rollBtn').onclick = roll;
+$('cardsBtn').onclick = openCards;
+$('hideBtn').onclick = () => { $('solve').hidden = true; };
+$('timerBtn').onclick = toggleTimer;
+$('resetBtn').onclick = resetTimer;
+$('doneBtn').onclick = finishRound;
+$('againBtn').onclick = toSetup;
+twice($('newBtn'), toSetup);
+// Уақыт бітсе, соңғы аяқталған раунд бойынша есептеледі
+twice($('endBtn'), () => {
+  if(!S || S.phase==='over' || S.busy) return;
+  S.pos = S.start.slice(); [0,1,2].forEach(g => V.place(g, S.pos[g]));
+  const max = Math.max(...S.pos);
+  const leaders = [0,1,2].filter(g => S.pos[g]===max);
+  $('solve').hidden = true;
+  showWin(leaders, leaders.length>1 ? 'Тең нәтиже' : 'Жеңімпаз');
+});
+window.addEventListener('beforeunload', e => { if(S && S.phase!=='over'){ e.preventDefault(); e.returnValue=''; } });
+
+$('camReset').onclick = () => V.resetCamera();
+$('camTop').onclick = () => V.topView();
+$('soundBtn').onclick = () => { soundOn = !soundOn; unlockAudio(); $('soundBtn').textContent = 'Дыбыс: ' + (soundOn ? 'қосулы' : 'өшірулі'); };
+
+try{ V = createScene($('gl'), $('tags')); }catch(e){ console.error(e); }
+if(!V){
+  $('setup').innerHTML = '<div class="box"><h2>3D ашылмады</h2><p>Бұл браузерде 3D графика (WebGL) іске қосылмады. Басқа браузерде ашып көріңіз немесе 2D нұсқасын қолданыңыз.</p></div>';
+}
+</script>
+</body>
+</html>
