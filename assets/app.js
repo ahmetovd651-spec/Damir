@@ -13,7 +13,7 @@ document.getElementById('top').innerHTML=`<div class="wrap band">
  <a class="logo" href="./">${LOGO}Quzuqai</a>
  <form class="search" id="sform" role="search"><input id="q" type="search" placeholder="Симулятор немесе пән іздеу…" aria-label="Іздеу" autocomplete="off"></form>
  <div id="auth"></div></div>`;
-document.getElementById('foot').innerHTML=`<div class="wrap band"><span><b>Quzuqai</b> · мектеп пәндеріне арналған интерактивті симуляторлар</span><span>${SUBJECTS.map(s=>`<a href="./#${s.k}">${s.n}</a>`).join(' · ')}</span></div>`;
+document.getElementById('foot').innerHTML=`<div class="wrap band"><span><b>Quzuqai</b> · мектеп пәндеріне арналған интерактивті симуляторлар</span><span>${SUBJECTS.map(s=>`<a href="./#${s.k}">${s.n}</a>`).join(' · ')}</span><a href="office.html">Студия: агенттер кеңсесі</a></div>`;
 const q=document.getElementById('q');q.value=params.get('q')||'';
 document.getElementById('sform').addEventListener('submit',e=>{e.preventDefault();if(page==='home')render();else location.href='./?q='+encodeURIComponent(q.value.trim())});
 if(page==='home')q.addEventListener('input',()=>render());
