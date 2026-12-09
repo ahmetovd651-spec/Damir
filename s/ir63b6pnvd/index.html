@@ -4,111 +4,266 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#060918">
 <title>Quzuqai · Ғарышқа ұшыр — физика 9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800;900&family=PT+Sans:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--ind:#3b2bd1;--ind2:#2a1fa3;--yel:#ffd43b;--ink:#17153a;--mut:#5d5b7a;--bg:#f4f3fb;--card:#fff;--line:#e2e0f3;--ok:#1f9d55;--bad:#d64545;--sky:#0b1030}
+:root{
+  --bg0:#050816;--bg1:#0c1235;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--stroke:rgba(255,255,255,.12);
+  --txt:#eef0ff;--mut:#9ea6d8;--cyan:#5ee7ff;--yel:#ffd43b;--ind:#7b6cff;--ind2:#3b2bd1;--ok:#3ddc84;--bad:#ff5d73;--org:#ff9f43;--vio:#c08bff;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:"PT Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.4}
+body{font-family:"PT Sans",system-ui,sans-serif;color:var(--txt);font-size:16px;line-height:1.42;min-height:100vh;
+  background:
+    radial-gradient(900px 600px at 88% -10%,rgba(123,108,255,.30),transparent 60%),
+    radial-gradient(800px 600px at -10% 110%,rgba(94,231,255,.16),transparent 60%),
+    radial-gradient(600px 400px at 50% 50%,rgba(192,139,255,.08),transparent 70%),
+    linear-gradient(180deg,var(--bg0),var(--bg1));background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;z-index:0;
+  background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 130px 80px,#cfd6ff,transparent),radial-gradient(1.5px 1.5px at 260px 160px,#fff,transparent),radial-gradient(1px 1px at 330px 40px,#9fe9ff,transparent),radial-gradient(1px 1px at 90px 200px,#fff,transparent),radial-gradient(1.2px 1.2px at 200px 260px,#ffe9a8,transparent);
+  background-size:360px 300px}
 h1,h2,h3,.rb{font-family:Rubik,system-ui,sans-serif}
-header{background:var(--ind);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header a.logo{color:#fff;text-decoration:none;font-family:Rubik;font-weight:800;font-size:20px;letter-spacing:.3px}
-header a.logo b{color:var(--yel)}
-header .crumb{opacity:.8;font-size:14px}
-header h1{font-size:20px;margin:0;flex:1;min-width:200px}
-.tabs{display:flex;gap:6px}
-.tabs button{border:0;border-radius:999px;padding:8px 14px;font:600 15px Rubik;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
-.tabs button.on{background:var(--yel);color:var(--ink)}
-main{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
-.stage{position:sticky;top:12px;align-self:start;background:var(--sky);border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(23,21,58,.18)}
-#cv{display:block;width:100%;aspect-ratio:1/1;max-height:80vh;touch-action:none}
-#msg{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.25);display:none}
-#msg.show{display:block;animation:pop .25s ease}
-#msg.good{border-left:6px solid var(--ok)}#msg.bad{border-left:6px solid var(--bad)}#msg.info{border-left:6px solid var(--ind)}
-@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
-aside{display:flex;flex-direction:column;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.card h3{margin:0 0 8px;font-size:16px}
-.row{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;margin:6px 0}
-.row label{font-size:14px;color:var(--mut)}
-.row label b{color:var(--ink)}
-.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ind)}
-.row input[type=number]{width:92px;padding:5px 6px;border:1px solid var(--line);border-radius:8px;font:15px "PT Sans";text-align:right}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.btn{border:0;border-radius:10px;padding:9px 14px;font:600 15px Rubik;cursor:pointer;background:#ecebfa;color:var(--ink)}
-.btn.main{background:var(--ind);color:#fff}
-.btn.main:hover{background:var(--ind2)}
-.btn.sm{padding:6px 10px;font-size:13px}
-.btn.on{background:var(--yel)}
-select{padding:7px;border-radius:10px;border:1px solid var(--line);font:14px "PT Sans"}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:14.5px}
-.kv span:nth-child(odd){color:var(--mut)}
-.kv span:nth-child(even){font-weight:700;text-align:right}
-.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700}
-.t-c{background:#dff5e7;color:#14703c}.t-e{background:#e7e4ff;color:var(--ind)}.t-f{background:#ffe3e3;color:#a12a2a}.t-x{background:#fff1bf;color:#7a5b00}
-.mis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.mis li{border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer;display:grid;grid-template-columns:26px 1fr;gap:6px;align-items:start}
-.mis li:hover{border-color:var(--ind)}
-.mis li.act{border-color:var(--ind);box-shadow:0 0 0 2px #d9d5ff}
-.mis li.done .ck{background:var(--ok);color:#fff;border-color:var(--ok)}
-.mis .ck{width:22px;height:22px;border-radius:50%;border:2px solid #c9c6e6;display:grid;place-items:center;font-size:13px;font-weight:700}
-.mis b{font-family:Rubik;font-size:14.5px}
-.mis small{display:block;color:var(--mut);font-size:13px}
-#active{border:2px solid var(--ind)}
-#active .goal{font-size:15px}
-#active .hint{display:none;background:#f6f5ff;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14.5px}
-#active .hint.show{display:block}
-#active .ans{display:flex;gap:6px;margin-top:8px;align-items:center}
-#active .ans input{width:90px;padding:6px;border:1px solid var(--line);border-radius:8px;font:15px "PT Sans"}
-.parts{margin:6px 0 0;padding-left:18px;font-size:14px}
+a{color:var(--cyan)}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 20px;
+  background:rgba(8,11,32,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--stroke)}
+.logo{color:#fff;text-decoration:none;font:800 21px Rubik;letter-spacing:.3px}
+.logo b{color:var(--yel)}
+.crumb{font:700 11px var(--mono);letter-spacing:1.4px;color:var(--mut);border:1px solid var(--stroke);padding:4px 9px;border-radius:999px;text-transform:uppercase}
+header h1{margin:0;font-size:22px;font-weight:900;flex:1;min-width:190px;
+  background:linear-gradient(90deg,#fff 0%,var(--cyan) 45%,var(--yel) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rank{display:flex;align-items:center;gap:8px;font:700 13px Rubik;padding:5px 12px 5px 6px;border-radius:999px;background:var(--glass2);border:1px solid var(--stroke)}
+.rank i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--yel),var(--org));color:#2a1a00;font-size:14px}
+.rank small{display:block;font:500 10px var(--mono);color:var(--mut);letter-spacing:.8px}
+.iconbtn{border:1px solid var(--stroke);background:var(--glass2);color:#fff;width:38px;height:38px;border-radius:12px;cursor:pointer;font-size:17px}
+.seg{display:flex;padding:4px;border-radius:14px;background:var(--glass2);border:1px solid var(--stroke)}
+.seg button{border:0;background:transparent;color:var(--mut);font:700 14.5px Rubik;padding:8px 16px;border-radius:10px;cursor:pointer;transition:.2s}
+.seg button.on{background:linear-gradient(135deg,var(--yel),#ffb13b);color:#221800;box-shadow:0 4px 18px rgba(255,212,59,.35)}
+
+/* ---------- layout ---------- */
+main{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px}
+.stage{position:sticky;top:76px;align-self:start}
+.frame{position:relative;border-radius:24px;overflow:hidden;background:#050817;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(94,231,255,.10)}
+.frame::after{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 18%,transparent 82%,rgba(0,0,0,.25))}
+#cv{display:block;width:100%;aspect-ratio:1/1;max-height:calc(100vh - 110px);touch-action:none}
+.hud{position:absolute;z-index:3;font-family:var(--mono);color:#dff8ff;pointer-events:none}
+.hud.tl{top:14px;left:14px;padding:10px 12px;border-radius:14px;background:rgba(5,10,30,.55);border:1px solid rgba(94,231,255,.22);backdrop-filter:blur(6px);min-width:178px}
+.hud.tl div{display:flex;justify-content:space-between;gap:14px;font-size:12.5px;line-height:1.65}
+.hud.tl i{font-style:normal;color:#7fa8c8;letter-spacing:1px}
+.hud.tl b{color:#fff;font-weight:700}
+.hud.tl b.c{color:var(--cyan)}
+.hud.tr{top:14px;right:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--mono);letter-spacing:.6px;padding:5px 10px;border-radius:999px;background:rgba(5,10,30,.6);border:1px solid var(--stroke);text-transform:uppercase}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.c-ok{color:var(--ok)}.c-bad{color:var(--bad)}.c-ell{color:var(--cyan)}.c-esc{color:var(--vio)}.c-idle{color:var(--mut)}
+.speedbar{position:absolute;left:14px;right:14px;bottom:12px;z-index:3;padding:10px 14px 8px;border-radius:14px;background:rgba(5,10,30,.62);border:1px solid var(--stroke);backdrop-filter:blur(6px)}
+.sb-top{display:flex;justify-content:space-between;gap:10px;font:700 11px var(--mono);color:var(--mut);letter-spacing:1px;margin-bottom:7px}
+.sb-top b{color:var(--yel)}
+.track{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.08)}
+.zone{position:absolute;top:0;bottom:0}
+.z-crash{background:linear-gradient(90deg,#5a1626,#ff5d73);border-radius:99px 0 0 99px}
+.z-ell1{background:linear-gradient(90deg,#ff9f43,#ffd43b)}
+.z-ell2{background:linear-gradient(90deg,#3ddc84,#5ee7ff)}
+.z-esc{background:linear-gradient(90deg,#9b6bff,#c08bff);border-radius:0 99px 99px 0}
+.tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;border-radius:2px}
+.tick span{position:absolute;top:16px;left:50%;transform:translateX(-50%);font:700 11px var(--mono);white-space:nowrap;color:#fff}
+.needle{position:absolute;top:-9px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--yel);transform:translateX(-7px);transition:left .15s;filter:drop-shadow(0 0 6px rgba(255,212,59,.8))}
+.sb-lab{display:flex;justify-content:space-between;margin-top:20px;font:600 10.5px var(--mono);color:var(--mut);letter-spacing:.4px}
+.countdown{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none;font:900 140px Rubik;color:#fff;text-shadow:0 0 40px rgba(94,231,255,.9),0 0 90px rgba(123,108,255,.7);opacity:0}
+.countdown.go{animation:cd .6s ease-out}
+.countdown.start{font-size:78px;color:var(--yel);text-shadow:0 0 40px rgba(255,159,67,.9)}
+@keyframes cd{0%{opacity:0;transform:scale(1.8)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.7)}}
+.toast{position:absolute;left:14px;right:14px;bottom:var(--tb,110px);z-index:5;display:none;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;
+  background:rgba(12,18,52,.94);border:1px solid var(--stroke);box-shadow:0 16px 50px rgba(0,0,0,.55);font-size:15px}
+.toast.show{display:flex;cursor:pointer;animation:tin .35s cubic-bezier(.2,1.3,.4,1)}
+.toast .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:rgba(123,108,255,.25)}
+.toast.good .ic{background:rgba(61,220,132,.22)}.toast.bad .ic{background:rgba(255,93,115,.22)}
+.toast .from{display:block;font:700 10.5px var(--mono);letter-spacing:1.4px;color:var(--mut);margin-bottom:2px}
+.toast.good{border-color:rgba(61,220,132,.5)}.toast.bad{border-color:rgba(255,93,115,.5)}
+.toast b{color:#fff}
+@keyframes tin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.lift-mode .hud,.lift-mode .speedbar{display:none}
+.lift-mode .toast{bottom:14px}
+
+/* ---------- side panel ---------- */
+aside{display:flex;flex-direction:column;gap:14px}
+.card{position:relative;background:var(--glass);border:1px solid var(--stroke);border-radius:20px;padding:15px 16px;backdrop-filter:blur(10px)}
+.card h3{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:8px}
+.card h3 .n{margin-left:auto}
+#active{background:linear-gradient(145deg,rgba(123,108,255,.28),rgba(94,231,255,.08));border-color:rgba(123,108,255,.5)}
+.act-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.patch-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:27px;background:radial-gradient(circle at 30% 25%,#fff3,transparent 60%),linear-gradient(135deg,var(--ind2),#7b6cff);box-shadow:0 8px 24px rgba(59,43,209,.5),inset 0 0 0 2px rgba(255,255,255,.25)}
+.act-head h2{margin:0;font-size:19px;line-height:1.15}
+.act-head small{display:block;font:700 10.5px var(--mono);color:var(--cyan);letter-spacing:1.4px}
+.goal{font-size:15px;color:#dfe3ff}
+.goal b{color:var(--yel)}
+.parts{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.parts li{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.parts li::before{content:"";flex:none;width:16px;height:16px;border-radius:5px;border:2px solid rgba(255,255,255,.25)}
 .parts li.ok{color:var(--ok);font-weight:700}
-.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:17px;background:#f6f5ff;border-radius:8px;padding:6px 10px;margin:6px 0}
-.foot{grid-column:1/-1;font-size:13.5px;color:var(--mut)}
-.foot code{background:#ecebfa;border-radius:5px;padding:0 5px;color:var(--ink)}
+.parts li.ok::before{background:var(--ok);border-color:var(--ok);box-shadow:0 0 12px rgba(61,220,132,.6)}
+.ans{display:flex;gap:8px;margin-top:10px;align-items:center;font:700 14px var(--mono)}
+.ans input{width:96px}
+.hint{display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,212,59,.09);border:1px dashed rgba(255,212,59,.45);font-size:14.5px;color:#fff3c4}
+.hint.show{display:block;animation:tin .3s}
+.ctl{margin:4px 0 12px}
+.ctl-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ctl-top label{font-size:14px;color:var(--mut)}
+.ctl-top label b{color:#fff;font-family:Rubik}
+input[type=number]{width:104px;padding:7px 9px;border-radius:10px;border:1px solid var(--stroke);background:rgba(0,0,0,.35);color:#fff;font:700 15px var(--mono);text-align:right;outline:none}
+input[type=number]:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(94,231,255,.2)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--ind) var(--p,50%),rgba(255,255,255,.12) var(--p,50%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--ind);box-shadow:0 0 0 4px rgba(123,108,255,.25),0 4px 10px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--ind)}
+.launch-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:6px}
+.btn{border:1px solid var(--stroke);background:var(--glass2);color:#fff;border-radius:13px;padding:10px 14px;font:700 14.5px Rubik;cursor:pointer;transition:transform .12s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.3)}
+.btn:active{transform:translateY(1px)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:11px}
+.btn.on{background:linear-gradient(135deg,var(--yel),#ffb13b);color:#221800;border-color:transparent}
+.btn.go{position:relative;overflow:hidden;border:0;font:900 17px Rubik;letter-spacing:1.5px;padding:13px 16px;color:#fff;
+  background:linear-gradient(135deg,#ff5d73,#ff9f43 60%,#ffd43b);box-shadow:0 10px 30px rgba(255,93,115,.45),inset 0 -3px 0 rgba(0,0,0,.18)}
+.btn.go::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:shine 3s infinite}
+.btn.go.fly{background:linear-gradient(135deg,#3b2bd1,#7b6cff);box-shadow:0 10px 30px rgba(59,43,209,.45)}
+.btn.go.fly::after{display:none}
+@keyframes shine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+select{appearance:none;-webkit-appearance:none;padding:10px 12px;border-radius:13px;border:1px solid var(--stroke);background:var(--glass2);color:#fff;font:700 13px Rubik;cursor:pointer}
+select option{background:#141a46}
+.pred-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{padding:9px 11px;border-radius:13px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07)}
+.stat i{display:block;font:700 10px var(--mono);letter-spacing:1.2px;color:var(--mut);font-style:normal;text-transform:uppercase}
+.stat b{font:700 16px var(--mono);color:#fff}
+.stat.w{grid-column:1/-1}
+.formula{margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(123,108,255,.12);border:1px solid rgba(123,108,255,.3);font:500 15px "Cambria Math","Times New Roman",serif;color:#e7e3ff;text-align:center}
+.mis{display:grid;grid-template-columns:1fr 1fr;gap:10px;list-style:none;margin:12px 0 0;padding:0}
+.mis li{position:relative;cursor:pointer;padding:12px 10px 10px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);text-align:center;transition:.2s}
+.mis li:hover{transform:translateY(-2px);border-color:rgba(123,108,255,.6)}
+.mis li.act{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(94,231,255,.25),0 10px 30px rgba(94,231,255,.15)}
+.mis .em{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 6px;border-radius:50%;font-size:24px;background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.2);filter:grayscale(.6);opacity:.85}
+.mis li.done .em{filter:none;opacity:1;border:2px solid var(--yel);background:radial-gradient(circle at 30% 25%,#fff4,transparent 60%),linear-gradient(135deg,#ff9f43,#ffd43b);box-shadow:0 0 22px rgba(255,212,59,.45)}
+.mis b{display:block;font:700 13px Rubik;line-height:1.2}
+.mis small{display:block;margin-top:3px;font-size:12px;color:var(--mut);line-height:1.25}
+.mis .num{position:absolute;top:8px;left:10px;font:700 10px var(--mono);color:var(--mut)}
+.mis li.done .num{color:var(--yel)}
+.prog{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ind),var(--cyan),var(--yel));transition:width .6s cubic-bezier(.2,1,.3,1)}
+.planets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.planets button{border:1px solid var(--stroke);background:rgba(0,0,0,.22);color:#fff;border-radius:14px;padding:9px 4px 7px;cursor:pointer;font:700 12px Rubik}
+.planets button .pl{display:block;width:30px;height:30px;margin:0 auto 5px;border-radius:50%}
+.planets button small{display:block;font:500 10.5px var(--mono);color:var(--mut)}
+.planets button.on{border-color:var(--yel);box-shadow:0 0 0 2px rgba(255,212,59,.25)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes .btn{font-size:13px;padding:9px 8px}
+.modes .cut{grid-column:1/-1;background:linear-gradient(135deg,#ff5d73,#c03a6b);border:0}
+.note{font-size:14px;color:#cfd4f5;margin:10px 0 0}
+details.card summary{cursor:pointer;font:700 13px Rubik;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card[open] summary{margin-bottom:8px}
+details.card p,details.card li{font-size:14px;color:#cfd4f5}
+details.card code{font:700 12px var(--mono);color:var(--cyan)}
 .hide{display:none!important}
-.planets{display:flex;gap:6px;flex-wrap:wrap}
-.progress{height:8px;background:#ecebfa;border-radius:99px;overflow:hidden;margin-top:6px}
-.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--ind),#7d6bff);width:0;transition:width .4s}
-@media (max-width:920px){main{grid-template-columns:1fr}#cv{max-height:70vh}.stage{position:relative;top:0}}
+
+/* ---------- celebration ---------- */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.patch{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(4,6,20,.55);backdrop-filter:blur(4px)}
+.patch.show{display:grid}
+.patch .box{text-align:center;padding:30px 36px;border-radius:28px;background:linear-gradient(160deg,#1b2160,#0c1235);border:1px solid rgba(255,212,59,.45);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 80px rgba(255,212,59,.25);animation:pp .6s cubic-bezier(.2,1.4,.4,1)}
+.patch .big{width:120px;height:120px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:58px;background:radial-gradient(circle at 30% 25%,#fff6,transparent 55%),linear-gradient(135deg,#ff9f43,#ffd43b);border:5px solid #fff3;box-shadow:0 0 0 8px rgba(255,212,59,.18),0 0 60px rgba(255,212,59,.6);animation:spin 1.2s ease-out}
+.patch small{font:700 12px var(--mono);letter-spacing:2.4px;color:var(--yel)}
+.patch h2{margin:6px 0 6px;font-size:28px}
+.patch p{margin:0;color:var(--mut)}
+@keyframes pp{from{opacity:0;transform:scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes spin{from{transform:rotate(-200deg) scale(.4)}to{transform:none}}
+
+@media (max-width:1000px){
+  main{grid-template-columns:1fr;padding:12px}
+  .stage{position:relative;top:0}
+  #cv{max-height:72vh}
+  header h1{font-size:19px}
+  .crumb{display:none}
+}
+@media (max-width:520px){
+  .hud.tl{min-width:0;padding:7px 9px}.hud.tl div{font-size:11px;gap:8px}
+  .speedbar{padding:8px 10px 6px}.sb-lab{font-size:9.5px}
+  .countdown{font-size:100px}
+  .rank small{display:none}
+  header{gap:8px;padding:8px 12px}
+  .logo{order:1}header h1{order:2;flex:1;white-space:nowrap}#snd{order:3}.rank{order:4}.seg{order:5}
+  .hud.tl{top:8px;left:8px;padding:5px 8px}.hud.tl div{font-size:10px;line-height:1.5;gap:6px}.hud.tr{top:8px;right:8px}.chip{font-size:10px;padding:3px 8px}
+  header h1{min-width:max-content;font-size:18px}
+  .rank{padding:4px 10px 4px 4px;font-size:12.5px}
+  .seg{flex:1}.seg button{flex:1;padding:7px 8px;font-size:13.5px}
+  .sb-top{font-size:10px;letter-spacing:.4px}.sb-top span{white-space:nowrap}
+  .toast{font-size:13px;padding:9px 10px;gap:9px}.toast .from{display:none}.toast .ic{width:28px;height:28px;font-size:15px}
+  .tick span{font-size:10px}
+}
 </style>
 </head>
 <body>
 <header>
   <a class="logo" href="../../">Quzu<b>qai</b></a>
-  <span class="crumb">Физика · 9 сынып · Динамика негіздері</span>
-  <h1>🚀 Ғарышқа ұшыр</h1>
-  <nav class="tabs"><button id="tabOrbit" class="on">Орбита</button><button id="tabLift">Лифт</button></nav>
+  <span class="crumb">Физика · 9 сынып · Динамика</span>
+  <h1>Ғарышқа ұшыр</h1>
+  <div class="rank" title="Сенің атағың"><i>★</i><span><small>АТАҒЫҢ</small><span id="rankName">Курсант</span></span></div>
+  <button class="iconbtn" id="snd" title="Дыбыс">🔊</button>
+  <nav class="seg"><button id="tabOrbit" class="on">🛰 Орбита</button><button id="tabLift">🛗 Лифт</button></nav>
 </header>
 
 <main>
   <section class="stage">
-    <canvas id="cv"></canvas>
-    <div id="msg"></div>
+    <div class="frame" id="frame">
+      <canvas id="cv" aria-label="Орбита симуляторы"></canvas>
+      <div class="hud tl">
+        <div><i>T+</i><b id="ft">00:00:00</b></div>
+        <div><i>БИІКТІК</i><b id="fh">—</b></div>
+        <div><i>ЖЫЛДАМДЫҚ</i><b class="c" id="fv">—</b></div>
+        <div><i>g</i><b id="fg">—</b></div>
+        <div><i>АЙНАЛЫМ</i><b id="fl">0</b></div>
+      </div>
+      <div class="hud tr"><span class="chip c-idle" id="hudType"><span class="dot"></span><span id="hudTypeT">ДАЙЫН</span></span><span class="chip c-idle" id="hudWarp">УАҚЫТ ×—</span></div>
+      <div class="speedbar" id="speedbar">
+        <div class="sb-top"><span id="sbL">ЖЫЛДАМДЫҚ ШКАЛАСЫ</span><span>v = <b id="sbV">7,00</b> км/с</span></div>
+        <div class="track" id="sbTrack">
+          <div class="zone z-crash" id="zC"></div><div class="zone z-ell1" id="zE1"></div><div class="zone z-ell2" id="zE2"></div><div class="zone z-esc" id="zX"></div>
+          <div class="tick" id="tk1"><span>v₁</span></div><div class="tick" id="tk2"><span>v₂</span></div>
+          <div class="needle" id="ndl"></div>
+        </div>
+        <div class="sb-lab"><span style="color:#ff8c9b">● құлайды</span><span style="color:#ffd43b">● эллипс (ішкі)</span><span style="color:#5ee7ff">● эллипс (сыртқы)</span><span style="color:#c08bff">● кетеді</span></div>
+      </div>
+      <div class="countdown" id="cd"></div>
+      <div class="toast" id="msg"><span class="ic" id="msgIc">📡</span><span><span class="from">ЦУП · ҰШУДЫ БАСҚАРУ ОРТАЛЫҒЫ</span><span id="msgT"></span></span></div>
+    </div>
   </section>
 
   <aside>
     <div class="card" id="active">
-      <h3 id="aTitle">Тапсырманы таңда</h3>
-      <div class="goal" id="aGoal">Төмендегі тізімнен миссияны таңда немесе параметрлерді өзгертіп, еркін тәжірибе жаса.</div>
+      <div class="act-head"><div class="patch-ic" id="aIc">🚀</div><div><small id="aNum">ЕРКІН ҰШУ</small><h2 id="aTitle">Миссияны таңда</h2></div></div>
+      <div class="goal" id="aGoal">Төмендегі миссиялардың бірін таңда немесе биіктік пен жылдамдықты өзгертіп, еркін тәжірибе жаса. Сары үзік сызық — компьютердің болжаған траекториясы.</div>
       <ul class="parts" id="aParts"></ul>
-      <div class="ans hide" id="aAns"><span>T =</span><input id="ansIn" type="number" step="0.1" inputmode="decimal"><span>мин</span><button class="btn sm main" id="ansBtn">Тексеру</button></div>
-      <div class="btns"><button class="btn sm" id="hintBtn">💡 Кеңес</button></div>
+      <div class="ans hide" id="aAns"><span>T =</span><input id="ansIn" type="number" step="0.1" inputmode="decimal" placeholder="?"><span>мин</span><button class="btn sm" id="ansBtn">Тексеру</button></div>
+      <div style="margin-top:10px"><button class="btn sm" id="hintBtn">💡 Кеңес</button></div>
       <div class="hint" id="aHint"></div>
     </div>
 
-    <!-- ORBIT PANEL -->
+    <!-- ORBIT -->
     <div class="card" id="pOrbit">
-      <h3>Ұшыру параметрлері</h3>
-      <div class="row"><label for="hN">Биіктік <b>h</b>, км</label><input id="hN" type="number" min="0" max="60000" step="1"><input id="hR" type="range" min="0" max="40000" step="10"></div>
-      <div class="row"><label for="vN">Жылдамдық <b>v</b>, км/с</label><input id="vN" type="number" min="0" max="15" step="0.01"><input id="vR" type="range" min="0" max="13" step="0.01"></div>
-      <div class="row"><label for="aN">Бұрыш <b>α</b> (горизонтқа), °</label><input id="aN" type="number" min="-30" max="60" step="1"><input id="aR" type="range" min="-30" max="60" step="1"></div>
-      <div class="btns">
-        <button class="btn main" id="go">🚀 Ұшыру</button>
-        <button class="btn" id="reset">⟲ Қайта</button>
+      <h3>🎛 Ұшыру пульті</h3>
+      <div class="ctl"><div class="ctl-top"><label for="hN">Биіктік <b>h</b>, км</label><input id="hN" type="number" min="0" max="60000" step="1"></div><input id="hR" type="range" min="0" max="40000" step="10" aria-label="Биіктік"></div>
+      <div class="ctl"><div class="ctl-top"><label for="vN">Жылдамдық <b>v</b>, км/с</label><input id="vN" type="number" min="0" max="15" step="0.01"></div><input id="vR" type="range" min="0" max="13" step="0.01" aria-label="Жылдамдық"></div>
+      <div class="ctl"><div class="ctl-top"><label for="aN">Бұрыш <b>α</b> (горизонтқа), °</label><input id="aN" type="number" min="-30" max="60" step="1"></div><input id="aR" type="range" min="-30" max="60" step="1" aria-label="Бұрыш"></div>
+      <div class="launch-row">
+        <button class="btn go" id="go">🚀 ПУСК</button>
+        <button class="btn" id="reset" title="Қайта бастау">⟲</button>
         <select id="warp" title="Уақыт жылдамдығы">
-          <option value="auto">Уақыт: авто</option>
+          <option value="auto">⏱ Авто</option>
           <option value="60">1 с = 1 мин</option>
           <option value="600">1 с = 10 мин</option>
           <option value="3600">1 с = 1 сағ</option>
@@ -117,64 +272,69 @@ select{padding:7px;border-radius:10px;border:1px solid var(--line);font:14px "PT
     </div>
 
     <div class="card" id="pPred">
-      <h3>Болжам (ұшырмас бұрын) <span id="typeTag" class="tag t-e">—</span></h3>
-      <div class="kv">
-        <span>v₁ (осы биіктікте)</span><span id="pv1">—</span>
-        <span>v₂ (осы биіктікте)</span><span id="pv2">—</span>
-        <span>Перигей / апогей</span><span id="ppa">—</span>
-        <span>Период T</span><span id="pT">—</span>
-        <span>Эксцентриситет e</span><span id="pe">—</span>
+      <h3>🧮 Болжам компьютері</h3>
+      <div class="pred-chips"><span class="chip c-idle" id="typeTag"><span class="dot"></span><span id="typeTagT">—</span></span></div>
+      <div class="grid2">
+        <div class="stat"><i>v₁ осы биіктікте</i><b id="pv1">—</b></div>
+        <div class="stat"><i>v₂ осы биіктікте</i><b id="pv2">—</b></div>
+        <div class="stat"><i>Период T</i><b id="pT">—</b></div>
+        <div class="stat"><i>Эксцентриситет e</i><b id="pe">—</b></div>
+        <div class="stat w"><i>Перигей / апогей биіктігі</i><b id="ppa">—</b></div>
       </div>
-      <div class="formula">v₁ = √(GM / (R + h)) &nbsp; v₂ = √2 · v₁</div>
+      <div class="formula">v₁ = √(GM / (R + h)) &nbsp;·&nbsp; v₂ = √2 · v₁ &nbsp;·&nbsp; T = 2πr / v</div>
     </div>
 
-    <div class="card" id="pFly">
-      <h3>Ұшу кезінде</h3>
-      <div class="kv">
-        <span>Уақыт t</span><span id="ft">—</span>
-        <span>Биіктік</span><span id="fh">—</span>
-        <span>Жылдамдық</span><span id="fv">—</span>
-        <span>g осы биіктікте</span><span id="fg">—</span>
-        <span>Айналым саны</span><span id="fl">—</span>
-      </div>
-      <div class="formula">F = G·M·m / r² &nbsp;⇒&nbsp; g = GM / r²</div>
-    </div>
-
-    <!-- LIFT PANEL -->
+    <!-- LIFT -->
     <div class="card hide" id="pLift">
-      <h3>Лифттегі таразы</h3>
+      <h3>🛗 Лифт зертханасы</h3>
       <div class="planets" id="planets"></div>
-      <div class="row"><label for="mN">Масса <b>m</b>, кг</label><input id="mN" type="number" min="20" max="150" step="1"><input id="mR" type="range" min="20" max="150" step="1"></div>
-      <div class="row"><label for="laN">Лифт үдеуі <b>a</b> (жоғары +), м/с²</label><input id="laN" type="number" step="0.1"><input id="laR" type="range" step="0.1"></div>
-      <div class="btns">
-        <button class="btn sm" data-a="0">Тыныш / бірқалыпты</button>
-        <button class="btn sm" data-a="3">Жоғары үдейді</button>
-        <button class="btn sm" data-a="-3">Төмен үдейді</button>
-        <button class="btn sm" data-a="free">✂ Трос үзілді!</button>
-        <button class="btn sm" id="stopLift">⏹ Тоқтату</button>
+      <div class="ctl"><div class="ctl-top"><label for="mN">Масса <b>m</b>, кг</label><input id="mN" type="number" min="20" max="150" step="1"></div><input id="mR" type="range" min="20" max="150" step="1" aria-label="Масса"></div>
+      <div class="ctl"><div class="ctl-top"><label for="laN">Үдеу <b>a</b> (жоғары +), м/с²</label><input id="laN" type="number" step="0.1"></div><input id="laR" type="range" step="0.1" aria-label="Үдеу"></div>
+      <div class="modes">
+        <button class="btn" data-a="0">⏸ Тыныш</button>
+        <button class="btn" data-a="3">⏫ Жоғары үдейді</button>
+        <button class="btn" data-a="-3">⏬ Төмен үдейді</button>
+        <button class="btn" id="stopLift">⏹ Тоқтату</button>
+        <button class="btn cut" data-a="free">✂ Тросты кес — еркін түсу!</button>
       </div>
     </div>
     <div class="card hide" id="pLiftR">
-      <h3>Көрсеткіштер</h3>
-      <div class="kv">
-        <span>Ауырлық күші mg</span><span id="lmg">—</span>
-        <span>Салмақ P = m(g + a)</span><span id="lP">—</span>
-        <span>Таразы көрсетуі</span><span id="lS">—</span>
-        <span>P / mg</span><span id="lK">—</span>
-        <span>Лифт жылдамдығы</span><span id="lV">—</span>
+      <h3>📟 Көрсеткіштер</h3>
+      <div class="grid2">
+        <div class="stat"><i>Ауырлық күші mg</i><b id="lmg">—</b></div>
+        <div class="stat"><i>Салмақ P</i><b id="lP">—</b></div>
+        <div class="stat"><i>Таразы</i><b id="lS">—</b></div>
+        <div class="stat"><i>P / mg</i><b id="lK">—</b></div>
+        <div class="stat w"><i>Лифт жылдамдығы</i><b id="lV">—</b></div>
       </div>
-      <p style="font-size:14px;margin:8px 0 0;color:var(--mut)">Масса өзгермейді. Өзгеретін — <b>салмақ</b>, яғни дененің тірекке (таразыға) әсер ететін күші. ХҒС-тағы ғарышкерлер де лифттегідей үнемі еркін түсіп жүр: олар Жерге «құлайды», бірақ алға ұшқаны соншалық, Жерге соқпай айнала береді.</p>
+      <div class="formula">N − mg = ma &nbsp;⇒&nbsp; P = m(g + a)</div>
+      <p class="note">Масса өзгермейді, өзгеретін — <b>салмақ</b>, яғни дененің таразыға әсер ететін күші. ХҒС-тағы ғарышкерлер де трос үзілген лифттегідей үнемі еркін түсіп жүр. Олар Жерге «құлайды», бірақ алға ұшқаны соншалық, Жерге соқпай айнала береді.</p>
     </div>
 
     <div class="card">
-      <h3>Миссиялар <span id="score" class="tag t-e">0 / 6</span></h3>
-      <div class="progress"><i id="prog"></i></div>
-      <ul class="mis" id="mis" style="margin-top:10px"></ul>
+      <h3>🏅 Миссиялар <span class="chip c-ok n" id="score">0 / 6</span></h3>
+      <div class="prog"><i id="prog"></i></div>
+      <ul class="mis" id="mis"></ul>
     </div>
-  </aside>
 
-  <p class="foot">Оқу мақсаттары (2-тоқсан, желтоқсан): <code>9.2.2.6</code> бүкіләлемдік тартылыс заңы · <code>9.2.2.7</code> ғарыш аппараттарының орбиталарын салыстыру · <code>9.2.2.8</code> тартылыс өрісіндегі қозғалыс · <code>9.2.2.9</code> бірінші ғарыштық жылдамдық · <code>9.2.2.10</code> үдемелі қозғалған дененің салмағы · <code>9.2.2.11</code> салмақсыздық. Қозғалыс Ньютон заңдары бойынша (RK4 әдісімен) есептеледі; ауаның кедергісі ескерілмейді. GM = 3,986·10¹⁴ м³/с², R = 6371 км.</p>
+    <details class="card">
+      <summary>📘 Мұғалімге: оқу мақсаттары</summary>
+      <p>2-тоқсан, «Динамика негіздері» бөлімі (желтоқсан):</p>
+      <ul>
+        <li><code>9.2.2.6</code> Бүкіләлемдік тартылыс заңы</li>
+        <li><code>9.2.2.7</code> Ғарыш аппараттарының орбиталарын салыстыру</li>
+        <li><code>9.2.2.8</code> Тартылыс өрісіндегі дененің қозғалысы</li>
+        <li><code>9.2.2.9</code> Бірінші ғарыштық жылдамдық</li>
+        <li><code>9.2.2.10</code> Үдемелі қозғалған дененің салмағы</li>
+        <li><code>9.2.2.11</code> Салмақсыздық</li>
+      </ul>
+      <p>Қозғалыс Ньютон заңдары бойынша (RK4 сандық әдісімен) нақты есептеледі, ауаның кедергісі ескерілмейді. GM = 3,986·10¹⁴ м³/с², R = 6371 км. Сурет «Солтүстік полюстің үстінен» қарағандай салынған.</p>
+    </details>
+  </aside>
 </main>
+
+<canvas id="fx"></canvas>
+<div class="patch" id="patch"><div class="box"><div class="big" id="pBig">🏅</div><small>МИССИЯ ОРЫНДАЛДЫ</small><h2 id="pName">—</h2><p id="pRank">—</p></div></div>
 
 <script>
 (()=>{
@@ -185,15 +345,29 @@ const cv=$('cv'), c=cv.getContext('2d');
 const fmt=(x,d=1)=>(isFinite(x)?x.toFixed(d).replace('.',','):'∞');
 const fint=x=>isFinite(x)?Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' '):'∞';
 const ftime=s=>{if(!isFinite(s))return '∞';s=Math.max(0,s);if(s<3600)return Math.floor(s/60)+' мин '+Math.floor(s%60)+' с';if(s<172800)return Math.floor(s/3600)+' сағ '+Math.floor(s%3600/60)+' мин';return Math.floor(s/86400)+' тәул '+Math.floor(s%86400/3600)+' сағ'};
+const hms=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+
+/* ---------- sound ---------- */
+let AC=null,SOUND=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function tone(f,d,type='sine',vol=.07,when=0,f2){if(!SOUND||!ac())return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,vol=.12,lp=900){if(!SOUND||!ac())return;const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.value=lp;g.gain.value=vol;s.buffer=b;s.connect(f).connect(g).connect(AC.destination);s.start()}
+const sfx={beep:()=>tone(880,.12,'square',.045),go:()=>{tone(1320,.35,'square',.05);noise(1.6,.10,600);tone(70,1.4,'sawtooth',.05,0,240)},
+  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.07,i*.1)),boom:()=>{noise(1.2,.22,500);tone(90,.8,'sine',.12,0,35)},
+  lap:()=>tone(1046,.15,'sine',.05),warp:()=>tone(200,1.2,'sawtooth',.04,0,1600),click:()=>tone(660,.05,'sine',.03)};
+$('snd').onclick=()=>{SOUND=!SOUND;$('snd').textContent=SOUND?'🔊':'🔇';if(SOUND)sfx.click()};
 
 /* ---------- state ---------- */
 const S={tab:'orbit',h:200,v:7.0,ang:0,warpSel:'auto',
-  run:false,ended:false,p:[0,0],u:[0,0],t:0,trail:[],sweep:0,laps:0,prevA:0,launch:null,impact:null,viewR:R*1.5,warp:600,
-  lift:{m:50,a:0,g:9.81,pl:0,y:0,v:0,hold0:0,hold2:0},active:null};
-const PLANETS=[['Жер',9.81],['Ай',1.62],['Марс',3.71],['Юпитер',24.79]];
+  run:false,ended:false,paused:false,cd:0,cdShown:'',p:[0,0],u:[0,0],t:0,trail:[],sweep:0,laps:0,prevA:0,launch:null,impact:null,
+  viewR:R*1.5,warp:600,shake:0,flame:0,escaping:0,
+  lift:{m:50,a:0,g:9.81,pl:0,y:0,v:0,hold0:0,hold2:0,gauge:1},active:null};
+const PLANETS=[['Жер',9.81,'radial-gradient(circle at 35% 30%,#8fd0ff,#2a6fd6 55%,#123a8a)'],['Ай',1.62,'radial-gradient(circle at 35% 30%,#f3f3f3,#a9a9b3 60%,#6b6b78)'],['Марс',3.71,'radial-gradient(circle at 35% 30%,#ffb38a,#d0532b 60%,#7a2410)'],['Юпитер',24.79,'repeating-linear-gradient(170deg,#e9c99a 0 5px,#c58b55 5px 9px,#f2dcc0 9px 13px)']];
+const FX=[],FT=[];
 
-/* ---------- orbital elements ---------- */
+/* ---------- orbital mechanics ---------- */
 function elems(p,u){
   const r=Math.hypot(p[0],p[1]),v2=u[0]*u[0]+u[1]*u[1];
   const eps=v2/2-MU/r, hm=p[0]*u[1]-p[1]*u[0], rv=p[0]*u[0]+p[1]*u[1];
@@ -204,335 +378,565 @@ function elems(p,u){
   return {r,v:Math.sqrt(v2),eps,e,sl,rp,ra,T,w:Math.atan2(ey,ex)};
 }
 function classify(E){
-  if(E.eps>=0) return ['Жерден кетеді','t-x'];
-  if(E.rp<R) return ['Жерге құлайды','t-f'];
-  if(E.e<0.02) return ['Шеңбер орбита','t-c'];
-  return ['Эллипс орбита','t-e'];
+  if(E.eps>=0) return ['Жерден кетеді','c-esc'];
+  if(E.rp<R) return ['Жерге құлайды','c-bad'];
+  if(E.e<0.02) return ['Шеңбер орбита','c-ok'];
+  return ['Эллипс орбита','c-ell'];
 }
-function initState(){
-  const r0=R+S.h*1000, a=S.ang*Math.PI/180, v=S.v*1000;
-  return {p:[0,r0],u:[v*Math.cos(a),v*Math.sin(a)]};
-}
-
-/* ---------- integrator ---------- */
+function initState(){const r0=R+S.h*1000,a=S.ang*Math.PI/180,v=S.v*1000;return {p:[0,r0],u:[v*Math.cos(a),v*Math.sin(a)]}}
 function acc(x,y){const r2=x*x+y*y,r=Math.sqrt(r2),k=-MU/(r2*r);return [k*x,k*y]}
 function rk4(dt){
   const [x,y]=S.p,[vx,vy]=S.u;
   const a1=acc(x,y);
-  const b2=acc(x+vx*dt/2,y+vy*dt/2), v2x=vx+a1[0]*dt/2, v2y=vy+a1[1]*dt/2;
-  const b3=acc(x+v2x*dt/2,y+v2y*dt/2), v3x=vx+b2[0]*dt/2, v3y=vy+b2[1]*dt/2;
-  const b4=acc(x+v3x*dt,y+v3y*dt), v4x=vx+b3[0]*dt, v4y=vy+b3[1]*dt;
+  const b2=acc(x+vx*dt/2,y+vy*dt/2),v2x=vx+a1[0]*dt/2,v2y=vy+a1[1]*dt/2;
+  const b3=acc(x+v2x*dt/2,y+v2y*dt/2),v3x=vx+b2[0]*dt/2,v3y=vy+b2[1]*dt/2;
+  const b4=acc(x+v3x*dt,y+v3y*dt),v4x=vx+b3[0]*dt,v4y=vy+b3[1]*dt;
   S.p=[x+dt/6*(vx+2*v2x+2*v3x+v4x),y+dt/6*(vy+2*v2y+2*v3y+v4y)];
   S.u=[vx+dt/6*(a1[0]+2*b2[0]+2*b3[0]+b4[0]),vy+dt/6*(a1[1]+2*b2[1]+2*b3[1]+b4[1])];
 }
 
 /* ---------- missions ---------- */
 const MIS=[
- {id:'cannon',t:'Ньютон зеңбірегі',s:'Снаряд Жерге 3000 км-ден алыс жерге құласын',preset:{h:100,v:5,ang:0},
-  goal:'Ньютонның ойша тәжірибесі: биік таудан зеңбірекпен горизонталь атсақ, снаряд қайда құлайды? Жылдамдықты таңдап, снаряд ұшыру орнынан кемінде <b>3000 км</b> қашықтыққа құлайтындай ет.',
-  hint:'Жылдамдық неғұрлым көп болса, снаряд соғұрлым алысқа құлайды. Бірақ асыра жіберсең, ол Жерге мүлде құламай, айнала бастайды! 100 км биіктікте шамамен 7–7,7 км/с аралығын байқап көр.',parts:['Снаряд ≥ 3000 км ұшты']},
- {id:'v1',t:'Бірінші ғарыштық жылдамдық',s:'200 км биіктікте шеңбер орбита',preset:{h:200,v:7,ang:0},
-  goal:'200 км биіктікте Жерді <b>шеңбер</b> бойымен толық бір айналып шық (e < 0,02). Жылдамдықты алдымен формуламен есепте, сосын тексер.',
-  hint:'Шеңбер орбитада тартылыс күші центрге тартқыш күш рөлін атқарады: m·v²/r = G·M·m/r². Осыдан v₁ = √(GM/r), мұндағы r = R + h = 6371 км + 200 км. GM = 3,986·10¹⁴ м³/с².',parts:['200 км-де шеңбер орбита (e < 0,02), 1 айналым']},
- {id:'iss',t:'ХҒС орбитасы',s:'400 км: орбита + периодты есепте',preset:{h:400,v:7.5,ang:0},
+ {id:'cannon',ic:'🎯',t:'Ньютон зеңбірегі',s:'Снаряд 3000 км-ден алыс құласын',preset:{h:100,v:5,ang:0},
+  goal:'Ньютонның ойша тәжірибесі: биік таудан зеңбірекпен горизонталь атсақ, снаряд қайда құлайды? Жылдамдықты таңдап, снарядты ұшыру орнынан кемінде <b>3000 км</b> қашықтыққа түсір.',
+  hint:'Жылдамдық неғұрлым көп болса, снаряд соғұрлым алысқа құлайды. Бірақ асыра жіберсең, ол Жерге мүлде құламай, айнала бастайды! 100 км биіктікте 7–7,7 км/с аралығын байқап көр. Төмендегі шкалаға қара: қызыл аймақ — «құлайды».',parts:['Снаряд ≥ 3000 км ұшты']},
+ {id:'v1',ic:'🛰️',t:'Бірінші ғарыштық',s:'200 км биіктікте шеңбер орбита',preset:{h:200,v:7,ang:0},
+  goal:'200 км биіктікте Жерді <b>шеңбер</b> бойымен толық бір айналып шық (e < 0,02). Жылдамдықты алдымен формуламен есепте, сосын тексер!',
+  hint:'Шеңбер орбитада тартылыс күші центрге тартқыш күш рөлін атқарады: m·v²/r = G·M·m/r². Осыдан v₁ = √(GM/r), мұндағы r = R + h = 6371 км + 200 км. GM = 3,986·10¹⁴ м³/с².',parts:['200 км-де шеңбер орбита, 1 айналым']},
+ {id:'iss',ic:'🧑‍🚀',t:'ХҒС орбитасы',s:'400 км: орбита + период',preset:{h:400,v:7.5,ang:0},
   goal:'Халықаралық ғарыш станциясы шамамен <b>400 км</b> биіктікте ұшады. Сол биіктікте шеңбер орбита жаса және оның <b>периодын</b> минутпен есептеп жаз.',
-  hint:'T = 2π·r / v₁, мұндағы r = 6371 + 400 = 6771 км. Метрге айналдыруды ұмытпа! Секундты 60-қа бөлсең — минут.',parts:['400 км-де шеңбер орбита','Период дұрыс есептелді (±2 мин)'],ans:true},
- {id:'geo',t:'Геостационар серік',s:'Периоды 24 сағ шеңбер орбита',preset:{h:20000,v:3.9,ang:0},
+  hint:'T = 2π·r / v₁, мұндағы r = 6371 + 400 = 6771 км. Метрге айналдыруды ұмытпа! Секундты 60-қа бөлсең, минут шығады.',parts:['400 км-де шеңбер орбита','Период дұрыс есептелді (±2 мин)'],ans:true},
+ {id:'geo',ic:'📡',t:'Геостационар',s:'Периоды 24 сағ шеңбер орбита',preset:{h:20000,v:3.9,ang:0},
   goal:'Байланыс серіктері Жердің бір нүктесінің үстінде «ілініп» тұрады: олардың периоды Жердің өз осінен айналу периодына тең (≈ 23 сағ 56 мин). Сондай <b>шеңбер</b> орбитаның биіктігі мен жылдамдығын тап.',
-  hint:'T = 2π·√(r³/GM) ⇒ r = ∛(GM·T²/4π²). T ≈ 86 164 с. r-ден R-ді алсаң — биіктік. Жылдамдық: v = √(GM/r). Бос орында сарғыш нүктелі шеңбер — ГСО белгісі.',parts:['e < 0,03 және T = 24 сағ ± 30 мин']},
- {id:'escape',t:'Жерден кету',s:'Тартылыстан мүлде шық',preset:{h:200,v:10,ang:0},
+  hint:'T = 2π·√(r³/GM) ⇒ r = ∛(GM·T²/4π²). T ≈ 86 164 с. r-ден R-ді алсаң, биіктік шығады. Жылдамдық: v = √(GM/r). Сары нүктелі шеңбер — ГСО белгісі.',parts:['e < 0,03 және T = 24 сағ ± 30 мин']},
+ {id:'escape',ic:'🌌',t:'Жерден кету',s:'Тартылыстан мүлде шық',preset:{h:200,v:10,ang:0},
   goal:'Дене Жердің тартылысынан мүлде шығып кетсін. Мұны мүмкін болатын <b>ең аз</b> жылдамдықпен жасауға тырыс (екінші ғарыштық жылдамдық).',
-  hint:'Екінші ғарыштық жылдамдық: v₂ = √(2GM/r) = √2 · v₁. Жер бетінде ≈ 11,2 км/с. Биіктік өскен сайын v₂ азаяды. v₂-ден 3 %-дан аз асырсаң — ★ бонус!',parts:['Дене Жерден кетті','★ v ≤ 1,03 · v₂']},
- {id:'lift',t:'Лифттегі салмақсыздық',s:'Таразы 0 және P ≥ 2mg',preset:null,
+  hint:'Екінші ғарыштық жылдамдық: v₂ = √(2GM/r) = √2 · v₁. Жер бетінде ≈ 11,2 км/с. Биіктік өскен сайын v₂ азаяды. v₂-ден 3 %-дан аз асырсаң — ★ бонус!',parts:['Дене Жерден кетті','★ Бонус: v ≤ 1,03 · v₂']},
+ {id:'lift',ic:'🛗',t:'Салмақсыздық',s:'Таразы 0 және P ≥ 2mg',preset:null,
   goal:'<b>Лифт</b> бөлімінде екі жағдайды тап: таразы <b>0</b> көрсетсін (салмақсыздық) және салмақ кемінде <b>2 есе</b> артсын (асқын салмақ). Әр жағдайды 1 секунд ұста.',
-  hint:'Тіректің реакция күші: N − mg = ma ⇒ P = N = m(g + a). a = −g болса — P = 0. a ≥ g болса — P ≥ 2mg. Лифт жоғары қарай үдесе a > 0, төмен қарай үдесе a < 0.',parts:['Салмақсыздық (P = 0)','Асқын салмақ (P ≥ 2mg)']}
+  hint:'Тіректің реакция күші: N − mg = ma ⇒ P = N = m(g + a). a = −g болса, P = 0. a ≥ g болса, P ≥ 2mg. Лифт жоғары қарай үдесе a > 0, төмен қарай үдесе a < 0.',parts:['Салмақсыздық (P = 0)','Асқын салмақ (P ≥ 2mg)']}
 ];
+const RANKS=['Курсант','Стажер-ұшқыш','Ұшқыш','Ғарышкер','Бортинженер','Ұшу командирі','Бас конструктор'];
 let DONE={};try{DONE=JSON.parse(localStorage.getItem('qz-orbita')||'{}')}catch(e){DONE={}}
 const save=()=>{try{localStorage.setItem('qz-orbita',JSON.stringify(DONE))}catch(e){}};
 const partDone=(id,i)=>!!(DONE[id]&&DONE[id][i]);
-const misDone=m=>m.parts.every((_,i)=>i===1&&m.id==='escape'?true:partDone(m.id,i));
+const misDone=m=>m.parts.every((_,i)=>(m.id==='escape'&&i===1)?true:partDone(m.id,i));
+const doneCount=()=>MIS.filter(misDone).length;
 function markPart(id,i){
-  DONE[id]=DONE[id]||{};if(DONE[id][i])return false;DONE[id][i]=1;save();renderMis();return true;
+  DONE[id]=DONE[id]||{};if(DONE[id][i])return false;
+  const m=MIS.find(x=>x.id===id),was=misDone(m);DONE[id][i]=1;save();renderMis();
+  if(!was&&misDone(m))setTimeout(()=>celebrate(m),900);
+  return true;
 }
 function renderMis(){
-  const ul=$('mis');ul.innerHTML='';let n=0;
-  MIS.forEach((m,k)=>{const d=misDone(m);if(d)n++;
+  const ul=$('mis');ul.innerHTML='';const n=doneCount();
+  MIS.forEach((m,k)=>{const d=misDone(m);
     const li=document.createElement('li');li.className=(d?'done ':'')+(S.active===m.id?'act':'');
     const star=m.id==='escape'&&partDone('escape',1)?' ★':'';
-    li.innerHTML=`<span class="ck">${d?'✓':k+1}</span><span><b>${m.t}${star}</b><small>${m.s}</small></span>`;
-    li.onclick=()=>pick(m.id);ul.appendChild(li)});
-  $('score').textContent=n+' / '+MIS.length;$('prog').style.width=(n/MIS.length*100)+'%';
+    li.innerHTML=`<span class="num">${d?'✓':'0'+(k+1)}</span><span class="em">${m.ic}</span><b>${m.t}${star}</b><small>${m.s}</small>`;
+    li.onclick=()=>{sfx.click();pick(m.id)};ul.appendChild(li)});
+  $('score').textContent=n+' / '+MIS.length;$('prog').style.width=(n/MIS.length*100)+'%';$('rankName').textContent=RANKS[n];
   const m=MIS.find(x=>x.id===S.active);
-  if(m){$('aParts').innerHTML=m.parts.map((p,i)=>`<li class="${partDone(m.id,i)?'ok':''}">${partDone(m.id,i)?'✓ ':''}${p}</li>`).join('')}
-  if(n===MIS.length&&!DONE._all){DONE._all=1;save();say('🏆 Барлық миссия орындалды! Сен ғарыштық жылдамдықтар мен салмақсыздықтың физикасын меңгердің.','good',9000)}
+  if(m)$('aParts').innerHTML=m.parts.map((p,i)=>`<li class="${partDone(m.id,i)?'ok':''}">${p}</li>`).join('');
 }
 function pick(id){
-  const m=MIS.find(x=>x.id===id);S.active=id;
+  const m=MIS.find(x=>x.id===id),k=MIS.indexOf(m);S.active=id;
+  $('aIc').textContent=m.ic;$('aNum').textContent='МИССИЯ '+String(k+1).padStart(2,'0')+' / 06';
   $('aTitle').textContent=m.t;$('aGoal').innerHTML=m.goal;$('aHint').innerHTML=m.hint;$('aHint').classList.remove('show');
   $('aAns').classList.toggle('hide',!m.ans);
   if(m.preset){setTab('orbit');Object.assign(S,m.preset);syncInputs();resetFlight()}else setTab('lift');
   renderMis();
-  if(innerWidth<920)$('active').scrollIntoView({behavior:'smooth',block:'start'});
+  if(innerWidth<1000)$('active').scrollIntoView({behavior:'smooth',block:'start'});
 }
-$('hintBtn').onclick=()=>$('aHint').classList.toggle('show');
+$('hintBtn').onclick=()=>{$('aHint').classList.toggle('show');sfx.click()};
 $('ansBtn').onclick=()=>{
   const x=parseFloat(String($('ansIn').value).replace(',','.'));
   const r=R+400e3,T=2*Math.PI*Math.sqrt(r*r*r/MU)/60;
-  if(!isFinite(x))return say('Санды енгіз (минутпен).','bad');
-  if(Math.abs(x-T)<=2){markPart('iss',1);say(`Дұрыс! T = 2π·r/v ≈ ${fmt(T,1)} мин. ХҒС тәулігіне ≈ ${fmt(1440/T,1)} рет айналады — ғарышкерлер күнде 16 рет күннің шығуын көреді!`,'good',8000)}
-  else say(`Жоқ, ${fmt(x,1)} мин емес. ${x<T?'Аз':'Көп'} шықты. r-ді метрмен ала отырып, қайта есепте.`,'bad');
+  if(!isFinite(x))return say('Санды минутпен енгіз.','bad','⚠️');
+  if(Math.abs(x-T)<=2){markPart('iss',1);sfx.win();say(`Дұрыс! T = 2π·r/v ≈ <b>${fmt(T,1)} мин</b>. ХҒС тәулігіне ≈ ${fmt(1440/T,1)} рет айналады, сондықтан ғарышкерлер күніне 16 рет күннің шығуын көреді!`,'good','✅',8000)}
+  else say(`${fmt(x,1)} мин емес: жауап тым ${x<T?'аз':'көп'}. r-ді метрмен алып, қайта есепте.`,'bad','✖');
 };
 
-/* ---------- messages ---------- */
+/* ---------- toast ---------- */
 let msgT=0;
-function say(html,kind='info',ms=6500){const m=$('msg');m.innerHTML=html;m.className='show '+kind;clearTimeout(msgT);msgT=setTimeout(()=>m.className='',ms)}
+$('msg').onclick=()=>{$('msg').className='toast'};
+function say(html,kind='info',ic='📡',ms=6500){const m=$('msg');$('msgT').innerHTML=html;$('msgIc').textContent=ic;m.className='toast show '+kind;clearTimeout(msgT);msgT=setTimeout(()=>m.className='toast',ms)}
+
+/* ---------- celebration ---------- */
+const fx=$('fx'),fc=fx.getContext('2d');let CONF=[],confOn=false;
+function confetti(){
+  fx.width=innerWidth;fx.height=innerHeight;const cols=['#ffd43b','#5ee7ff','#7b6cff','#ff5d73','#3ddc84','#ff9f43','#fff'];
+  for(let i=0;i<180;i++)CONF.push({x:innerWidth/2+rnd(-80,80),y:innerHeight*.45,vx:rnd(-9,9),vy:rnd(-16,-5),r:rnd(4,9),a:rnd(6.3),va:rnd(-.3,.3),c:cols[i%cols.length],l:rnd(2.2,3.6)});
+  if(!confOn){confOn=true;requestAnimationFrame(confLoop)}
+}
+let cl=performance.now();
+function confLoop(now){const dt=Math.min(.05,(now-cl)/1000);cl=now;fc.clearRect(0,0,fx.width,fx.height);
+  CONF=CONF.filter(p=>(p.l-=dt)>0);for(const p of CONF){p.vy+=22*dt;p.vx*=.99;p.x+=p.vx*60*dt;p.y+=p.vy*60*dt;p.a+=p.va;fc.save();fc.globalAlpha=Math.min(1,p.l);fc.translate(p.x,p.y);fc.rotate(p.a);fc.fillStyle=p.c;fc.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);fc.restore()}
+  if(CONF.length)requestAnimationFrame(confLoop);else{confOn=false;fc.clearRect(0,0,fx.width,fx.height)}}
+function celebrate(m){
+  const n=doneCount();$('pBig').textContent=m.ic;$('pName').textContent=m.t;
+  $('pRank').innerHTML=n===MIS.length?'🏆 Барлық миссия орындалды! Атағың: <b style="color:#ffd43b">'+RANKS[n]+'</b>':'Жаңа атақ: <b style="color:#ffd43b">'+RANKS[n]+'</b> · '+n+' / '+MIS.length;
+  $('patch').classList.add('show');confetti();sfx.win();setTimeout(()=>$('patch').classList.remove('show'),3200);
+}
+$('patch').onclick=()=>$('patch').classList.remove('show');
 
 /* ---------- inputs ---------- */
+function paint(r){const p=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty('--p',clamp(p,0,100)+'%')}
 function bind(nId,rId,key,lim){
   const n=$(nId),r=$(rId);
-  const set=v=>{v=parseFloat(String(v).replace(',','.'));if(!isFinite(v))return;v=clamp(v,lim[0],lim[1]);S[key]=v;
-    resetFlight(true);syncInputs(key)};
+  const set=v=>{v=parseFloat(String(v).replace(',','.'));if(!isFinite(v))return;v=clamp(v,lim[0],lim[1]);S[key]=v;resetFlight(true);syncInputs()};
   n.addEventListener('change',()=>set(n.value));r.addEventListener('input',()=>set(r.value));
 }
-function syncInputs(skip){
-  $('hN').value=S.h;$('hR').value=Math.min(S.h,40000);
-  $('vN').value=S.v;$('vR').value=S.v;$('aN').value=S.ang;$('aR').value=S.ang;
-  updatePred();
+function syncInputs(){
+  $('hN').value=S.h;$('hR').value=Math.min(S.h,40000);$('vN').value=S.v;$('vR').value=S.v;$('aN').value=S.ang;$('aR').value=S.ang;
+  ['hR','vR','aR'].forEach(i=>paint($(i)));updatePred();
 }
 bind('hN','hR','h',[0,60000]);bind('vN','vR','v',[0,15]);bind('aN','aR','ang',[-30,60]);
 $('warp').onchange=e=>{S.warpSel=e.target.value;if(S.run&&S.warpSel!=='auto')S.warp=+S.warpSel};
 
+function setChip(el,txtEl,txt,cls){el.className='chip '+cls;$(txtEl).textContent=txt}
 function updatePred(){
-  const st=initState(),E=elems(st.p,st.u),r0=R+S.h*1000;
-  const v1=Math.sqrt(MU/r0)/1000;
-  $('pv1').textContent=fmt(v1,2)+' км/с';$('pv2').textContent=fmt(v1*Math.SQRT2,2)+' км/с';
-  const [tx,cl]=classify(E);const tg=$('typeTag');tg.textContent=tx;tg.className='tag '+cl;
+  const st=initState(),E=elems(st.p,st.u),r0=R+S.h*1000,v1=Math.sqrt(MU/r0),v2=v1*Math.SQRT2;
+  $('pv1').textContent=fmt(v1/1000,2)+' км/с';$('pv2').textContent=fmt(v2/1000,2)+' км/с';
+  const [tx,cl]=classify(E);setChip($('typeTag'),'typeTagT',tx,cl);
   $('ppa').textContent=E.eps>=0?(E.rp<R?'Жерге соғады':fint((E.rp-R)/1000)+' км / ∞'):(E.rp<R?'Жер ішінде / '+fint((E.ra-R)/1000)+' км':fint((E.rp-R)/1000)+' / '+fint((E.ra-R)/1000)+' км');
-  $('pT').textContent=E.eps<0&&E.rp>=R?ftime(E.T):'—';
-  $('pe').textContent=fmt(E.e,3);
+  $('pT').textContent=E.eps<0&&E.rp>=R?ftime(E.T):'—';$('pe').textContent=fmt(E.e,3);
+  // speed bar (horizontal launch)
+  const vc=v1*Math.sqrt(2*R/(R+r0)),vmax=Math.max(v2*1.22,S.v*1000*1.05),P=x=>clamp(x/vmax*100,0,100);
+  const set=(id,a,b)=>{const z=$(id);z.style.left=P(a)+'%';z.style.width=Math.max(0,P(b)-P(a))+'%'};
+  set('zC',0,vc);set('zE1',vc,v1);set('zE2',v1,v2);set('zX',v2,vmax);
+  $('tk1').style.left=P(v1)+'%';$('tk2').style.left=P(v2)+'%';$('ndl').style.left=P(S.v*1000)+'%';
+  $('sbV').textContent=fmt(S.v,2);
+  $('sbL').innerHTML=`ЖЫЛДАМДЫҚ ШКАЛАСЫ · h = <b>${fint(S.h)}</b> км${S.ang?' · <span style="color:#ff8c9b">α ≠ 0: шкала α = 0 үшін</span>':''}`;
 }
 
 /* ---------- flight control ---------- */
 function resetFlight(keepMsg){
   const st=initState();S.p=st.p;S.u=st.u;S.t=0;S.trail=[[...S.p]];S.sweep=0;S.laps=0;S.prevA=Math.atan2(S.p[1],S.p[0]);
-  S.run=false;S.ended=false;S.impact=null;S.launch=null;$('go').textContent='🚀 Ұшыру';
-  if(!keepMsg)$('msg').className='';updatePred();updateFly();
+  S.run=false;S.ended=false;S.paused=false;S.cd=0;S.impact=null;S.launch=null;S.escaping=0;FX.length=0;FT.length=0;
+  $('go').textContent='🚀 ПУСК';$('go').classList.remove('fly');
+  if(!keepMsg)$('msg').className='toast';updatePred();updateFly();
 }
-$('reset').onclick=()=>resetFlight();
+$('reset').onclick=()=>{sfx.click();resetFlight()};
 $('go').onclick=()=>{
-  if(S.run&&!S.ended){S.paused=!S.paused;$('go').textContent=S.paused?'▶ Жалғастыру':'⏸ Кідірту';return}
-  resetFlight();S.run=true;S.paused=false;$('go').textContent='⏸ Кідірту';
-  const E=elems(S.p,S.u);S.launch={h:S.h,v:S.v,ang:S.ang,E,v1:Math.sqrt(MU/E.r),v2:Math.sqrt(2*MU/E.r)};
-  if(S.warpSel==='auto'){S.warp=E.eps<0?clamp(E.T/12,20,7200):1500}else S.warp=+S.warpSel;
-  if(S.h===0&&S.v<0.5)say('Биіктік те, жылдамдық та нөлге жақын: дене бірден Жерге түседі 🙂','info');
+  ac();
+  if(S.cd>0)return;
+  if(S.run&&!S.ended){S.paused=!S.paused;$('go').textContent=S.paused?'▶ ЖАЛҒАСТЫР':'⏸ КІДІРТ';return}
+  resetFlight();S.cd=2.4;S.cdShown='';$('go').textContent='⏳ …';$('go').classList.add('fly');
 };
-
+function startFlight(){
+  S.run=true;S.paused=false;S.flame=1.4;$('go').textContent='⏸ КІДІРТ';
+  const E=elems(S.p,S.u);S.launch={h:S.h,v:S.v,ang:S.ang,E,v1:Math.sqrt(MU/E.r),v2:Math.sqrt(2*MU/E.r)};
+  S.warp=S.warpSel==='auto'?(E.eps<0?clamp(E.T/12,20,7200):1500):+S.warpSel;
+  sfx.go();S.shake=6;
+  if(S.h===0&&S.v<0.5)say('Биіктік те, жылдамдық та нөлге жақын: дене бірден Жерге түседі 🙂','info','🙃');
+}
+function countdown(dt){
+  S.cd-=dt;const d=S.cd>1.8?'3':S.cd>1.2?'2':S.cd>0.6?'1':'СТАРТ!';
+  if(d!==S.cdShown){S.cdShown=d;const el=$('cd');el.textContent=d;el.className='countdown';void el.offsetWidth;el.className='countdown go'+(d.length>1?' start':'');d.length>1?null:sfx.beep()}
+  S.shake=Math.max(S.shake,1.2);
+  if(Math.random()<.6)smoke();
+  if(S.cd<=0){S.cd=0;startFlight()}
+}
 function step(dtReal){
   if(!S.run||S.ended||S.paused)return;
-  let simT=S.warp*dtReal;const maxStep=clamp(Math.hypot(S.p[0],S.p[1])/1e5*2,1,30);
-  let n=Math.min(4000,Math.ceil(simT/maxStep));const dt=simT/n;
+  const simT=S.warp*dtReal,maxStep=clamp(Math.hypot(S.p[0],S.p[1])/1e5*2,1,30);
+  const n=Math.min(4000,Math.ceil(simT/maxStep)),dt=simT/n;
   for(let i=0;i<n;i++){
     rk4(dt);S.t+=dt;
     const r=Math.hypot(S.p[0],S.p[1]);
     const a=Math.atan2(S.p[1],S.p[0]);let d=a-S.prevA;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;S.sweep+=Math.abs(d);S.prevA=a;
     if(r<=R){const k=R/r;S.p=[S.p[0]*k,S.p[1]*k];onCrash();break}
     if(S.sweep>=2*Math.PI*(S.laps+1)){S.laps++;onLap()}
-    const E=S.launch.E;if(E.eps>=0&&r>7*R){onEscape();break}
+    if(S.launch.E.eps>=0&&r>7*R){onEscape();break}
   }
   const last=S.trail[S.trail.length-1];
-  if(Math.hypot(S.p[0]-last[0],S.p[1]-last[1])>S.viewR/400)S.trail.push([...S.p]);
+  if(Math.hypot(S.p[0]-last[0],S.p[1]-last[1])>S.viewR/500)S.trail.push([...S.p]);
   if(S.trail.length>5000)S.trail=S.trail.filter((_,i)=>i%2===0);
 }
 function onCrash(){
-  S.ended=true;S.impact=[...S.p];$('go').textContent='🚀 Ұшыру';
+  S.ended=true;S.impact=[...S.p];$('go').textContent='🚀 ПУСК';$('go').classList.remove('fly');
+  explode(S.impact);sfx.boom();S.shake=14;
   const dist=S.sweep*R/1000,L=S.launch;
-  let txt=`💥 Жерге құлады: ұшу қашықтығы <b>${fint(dist)} км</b>, ұшу уақыты ${ftime(S.t)}. `;
-  if(L.ang===0)txt+=`v = ${fmt(L.v,2)} км/с < v₁ = ${fmt(L.v1/1000,2)} км/с — орбитаға жету үшін жылдамдық жетпеді.`;
+  let txt=`Жерге құлады: ұшу қашықтығы <b>${fint(dist)} км</b>, ұшу уақыты ${ftime(S.t)}. `;
+  if(L.ang===0)txt+=`v = ${fmt(L.v,2)} км/с < v₁ = ${fmt(L.v1/1000,2)} км/с, сондықтан орбитаға жету үшін жылдамдық жетпеді.`;
   else txt+='Траекторияның перигейі Жердің ішінде болды.';
-  if(dist>=3000&&markPart('cannon',0))txt+='<br>✅ <b>«Ньютон зеңбірегі»</b> орындалды! Жылдамдықты тағы арттырсаң — снаряд «құлап» Жерді айналып шығады. Бұл — орбита.';
-  else if(S.active==='cannon'&&dist<3000)txt+='<br>3000 км-ге жетпеді — жылдамдықты арттыр.';
-  say(txt,dist>=3000?'good':'bad',9000);
+  const ok=dist>=3000&&markPart('cannon',0);
+  if(ok)txt+='<br>✅ <b>«Ньютон зеңбірегі»</b> орындалды! Жылдамдықты тағы арттырсаң, снаряд «құлап» Жерді айналып шығады. Бұл — орбита.';
+  else if(S.active==='cannon'&&dist<3000)txt+='<br>3000 км-ге жетпеді, жылдамдықты арттыр.';
+  say(txt,dist>=3000?'good':'bad','💥',9000);
 }
 function onLap(){
-  const L=S.launch,E=L.E,T=E.T;
-  let txt=`🛰 ${S.laps}-айналым аяқталды. Период T = <b>${ftime(T)}</b>, e = ${fmt(E.e,3)}. `;
-  let kind='info';
+  const L=S.launch,E=L.E,T=E.T;sfx.lap();FT.push({p:[...S.p],t:'+1 айналым',l:1.6});
+  let txt=`${S.laps}-айналым аяқталды. Период T = <b>${ftime(T)}</b>, e = ${fmt(E.e,3)}. `;let kind='info';
   const circ=E.e<0.02;
   if(circ)txt+=`Орбита шеңберге жақын: v ≈ v₁ = ${fmt(L.v1/1000,2)} км/с.`;
   else txt+=`Эллипс: перигей ${fint((E.rp-R)/1000)} км, апогей ${fint((E.ra-R)/1000)} км. ${L.v*1000>L.v1?'v > v₁ болғандықтан, серік алыстап барып қайтады.':'v < v₁, бірақ Жерге соқпады.'}`;
   if(S.laps===1){
     if(circ&&L.h>=150&&L.h<=250&&markPart('v1',0)){txt+=`<br>✅ <b>Бірінші ғарыштық жылдамдық</b> табылды: v₁ = √(GM/r) ≈ ${fmt(L.v1/1000,2)} км/с.`;kind='good'}
-    if(circ&&L.h>=380&&L.h<=420&&markPart('iss',0)){txt+='<br>✅ ХҒС орбитасы дайын. Енді оның периодын өзің есептеп, жоғарыдағы жолаққа жаз.';kind='good'}
+    if(circ&&L.h>=380&&L.h<=420&&markPart('iss',0)){txt+='<br>✅ ХҒС орбитасы дайын. Енді оның периодын өзің есептеп, миссия карточкасына жаз.';kind='good'}
     if(E.e<0.03&&Math.abs(T-SIDEREAL)<=1800&&markPart('geo',0)){txt+=`<br>✅ <b>Геостационар орбита!</b> h ≈ ${fint(L.h)} км, v ≈ ${fmt(L.v1/1000,2)} км/с. Серік Жермен бірге айналады, сондықтан антенналарды бір бағытқа қатаң бекітуге болады.`;kind='good'}
-    else if(S.active==='geo'&&E.e<0.03)txt+=`<br>Шеңбер, бірақ T = ${ftime(T)} — 24 сағатқа ${T<SIDEREAL?'жетпейді: орбитаны көтер':'тым көп: орбитаны төмендет'}.`;
-    if(S.active==='v1'&&!circ&&L.h>=150&&L.h<=250)txt+='<br>Шеңбер емес — v₁-ді формуламен дәлірек есепте.';
+    else if(S.active==='geo'&&E.e<0.03)txt+=`<br>Шеңбер, бірақ T = ${ftime(T)}: ${T<SIDEREAL?'24 сағатқа жетпейді, орбитаны көтер':'24 сағаттан көп, орбитаны төмендет'}.`;
+    if(S.active==='v1'&&!circ&&L.h>=150&&L.h<=250)txt+='<br>Шеңбер емес. v₁-ді формуламен дәлірек есепте.';
   }
-  say(txt,kind,9000);
+  say(txt,kind,'🛰️',9000);
 }
 function onEscape(){
-  S.ended=true;$('go').textContent='🚀 Ұшыру';const L=S.launch;
-  let txt=`🌌 Дене Жердің тартылысынан шығып кетті! v = ${fmt(L.v,2)} км/с ≥ v₂ = ${fmt(L.v2/1000,2)} км/с (${fint((L.h))} км биіктікте). `;
-  markPart('escape',0);let kind='good';
+  S.ended=true;$('go').textContent='🚀 ПУСК';$('go').classList.remove('fly');const L=S.launch;sfx.warp();S.escaping=2;
+  let txt=`Дене Жердің тартылысынан шығып кетті! v = ${fmt(L.v,2)} км/с ≥ v₂ = ${fmt(L.v2/1000,2)} км/с (${fint(L.h)} км биіктікте). `;
+  markPart('escape',0);
   if(L.v*1000<=L.v2*1.03){if(markPart('escape',1))txt+='<br>★ <b>Бонус:</b> v₂-ге өте жақын, үнемді ұшырылым!'}
   else txt+=`<br>v₂-ден ${fmt((L.v*1000/L.v2-1)*100,0)} %-ға асырдың. ★ бонус үшін 3 %-дан аз асыр.`;
-  say(txt,kind,9000);
+  say(txt,'good','🌌',9000);
 }
 
-/* ---------- canvas ---------- */
-let W=600,H=600,DPR=1;
-function resize(){const b=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;cv.width=W*DPR;cv.height=H*DPR;c.setTransform(DPR,0,0,DPR,0,0)}
+/* ---------- particles ---------- */
+function explode(p){
+  const cols=['#fff6c2','#ffd43b','#ff9f43','#ff5d73','#888'];
+  for(let i=0;i<90;i++){const a=rnd(Math.PI*2),s=rnd(30,220);FX.push({p:[...p],ox:0,oy:0,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:60,l:rnd(.6,1.6),L:1.6,r:rnd(1.5,4.5),c:cols[i%5]})}
+  FX.push({p:[...p],ring:1,l:.9,L:.9});
+}
+function smoke(){const p=initState().p;FX.push({p,ox:rnd(-6,6),oy:rnd(0,6),vx:rnd(-30,30),vy:rnd(-5,25),g:-10,l:rnd(.6,1.2),L:1.2,r:rnd(3,8),c:'#c9cde6',sm:1})}
+function exhaust(bx,by,dx,dy){FX.push({p:[...S.p],ox:-dx*14,oy:-dy*14,vx:-dx*rnd(60,140)+rnd(-25,25),vy:-dy*rnd(60,140)+rnd(-25,25),g:0,l:rnd(.25,.5),L:.5,r:rnd(2,4.5),c:Math.random()<.5?'#ffd43b':'#ff9f43'})}
+
+/* ---------- canvas setup ---------- */
+let W=600,H=600,DPR=1,SBH=98;
+function resize(){const b=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;const sb=document.getElementById('speedbar');if(sb&&sb.offsetHeight)SBH=sb.offsetHeight+12;document.getElementById('frame').style.setProperty('--tb',(SBH+10)+'px');cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);c.setTransform(DPR,0,0,DPR,0,0)}
 new ResizeObserver(resize).observe(cv);
-const STARS=Array.from({length:220},()=>[Math.random(),Math.random(),Math.random()*1.3+.2,Math.random()]);
-const LAND=[[-.35,.55,.42,.22,.3],[.25,.2,.35,.28,-.4],[-.2,-.35,.3,.4,.6],[.5,-.45,.22,.15,0],[-.6,0,.18,.3,.2]];
+// deterministic random
+let seed=7;const sr=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const STARS=Array.from({length:320},()=>({x:sr(),y:sr(),r:sr()*1.4+.2,t:sr()*6.28,c:sr()<.15?'#ffe7a8':sr()<.3?'#a8e8ff':'#fff',d:sr()*.6+.2}));
+function blob(cx,cy,r0,n,j){const pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=r0*(1+j*(sr()-.5)+.25*Math.sin(a*3+cx*9));pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return pts}
+const CONT=[];[[.42,.35,.2],[-.45,.3,.24],[-.12,-.52,.22],[.5,-.35,.16],[.05,.62,.13],[-.72,-.2,.12],[.78,.12,.1],[.2,.05,.09]].forEach(([x,y,r])=>CONT.push(blob(x,y,r,26,.55)));
+const ICE=blob(0,0,.17,30,.35);
+const CLOUDS=Array.from({length:16},()=>({a:sr()*6.28,d:.12+sr()*.8,o:sr()*.25+.3,p:Array.from({length:5+Math.floor(sr()*5)},(_,i)=>[(i-3)*.035+(sr()-.5)*.03,(sr()-.5)*.04,.025+sr()*.035])}));
+const CITY=[];CONT.forEach(poly=>{for(let i=0;i<14;i++){const q=poly[Math.floor(sr()*poly.length)],k=sr()*.75;CITY.push([q[0]*k+(1-k)*poly.reduce((s,p)=>s+p[0],0)/poly.length,q[1]*k+(1-k)*poly.reduce((s,p)=>s+p[1],0)/poly.length])}});
+const SUN=[-.72,.69]; // direction to sun (screen: left-up)
 
-function arrow(x1,y1,x2,y2,col,w=2.5){
+function arrow(x1,y1,x2,y2,col,w=2.5,glow=0){
   const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<3)return;
-  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
-  const h=Math.min(10,L*.4);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));c.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));c.closePath();c.fill();
+  c.save();if(glow){c.shadowColor=col;c.shadowBlur=glow}c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(a)*6,y2-Math.sin(a)*6);c.stroke();
+  const h=Math.min(11,L*.45);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.42),y2-h*Math.sin(a-.42));c.lineTo(x2-h*Math.cos(a+.42),y2-h*Math.sin(a+.42));c.closePath();c.fill();c.restore();
 }
-function stars(){for(const s of STARS){c.globalAlpha=.35+.5*Math.abs(Math.sin(perf/1500+s[3]*9));c.fillStyle='#fff';c.fillRect(s[0]*W,s[1]*H,s[2],s[2])}c.globalAlpha=1}
+function rrect(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+
+function background(par){
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#070b22');g.addColorStop(1,'#0d1440');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // nebula
+  const n1=c.createRadialGradient(W*.82,H*.2,0,W*.82,H*.2,W*.55);n1.addColorStop(0,'rgba(123,108,255,.22)');n1.addColorStop(1,'rgba(123,108,255,0)');c.fillStyle=n1;c.fillRect(0,0,W,H);
+  const n2=c.createRadialGradient(W*.15,H*.9,0,W*.15,H*.9,W*.5);n2.addColorStop(0,'rgba(94,231,255,.12)');n2.addColorStop(1,'rgba(94,231,255,0)');c.fillStyle=n2;c.fillRect(0,0,W,H);
+  for(const s of STARS){const x=((s.x*W+par[0]*s.d)%W+W)%W,y=((s.y*H+par[1]*s.d)%H+H)%H;c.globalAlpha=.35+.55*Math.abs(Math.sin(perf/1400+s.t));c.fillStyle=s.c;c.beginPath();c.arc(x,y,s.r,0,7);c.fill()}
+  c.globalAlpha=1;
+  // sun glare (top-left)
+  const sx=W*.04,sy=H*.06,sg=c.createRadialGradient(sx,sy,0,sx,sy,W*.42);sg.addColorStop(0,'rgba(255,244,200,.55)');sg.addColorStop(.08,'rgba(255,214,120,.25)');sg.addColorStop(1,'rgba(255,200,100,0)');c.fillStyle=sg;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(255,250,230,.95)';c.beginPath();c.arc(sx,sy,9,0,7);c.fill();
+}
+
+function drawEarth(cx,cy,er){
+  const rot=S.t/SIDEREAL*2*Math.PI;
+  // atmosphere glow
+  const ga=c.createRadialGradient(cx,cy,er*.95,cx,cy,er*1.18+6);ga.addColorStop(0,'rgba(120,200,255,.55)');ga.addColorStop(.4,'rgba(90,160,255,.18)');ga.addColorStop(1,'rgba(90,160,255,0)');
+  c.fillStyle=ga;c.beginPath();c.arc(cx,cy,er*1.18+6,0,7);c.fill();
+  // ocean
+  const go=c.createRadialGradient(cx+SUN[0]*er*.45,cy-SUN[1]*er*.45,er*.05,cx,cy,er);go.addColorStop(0,'#4fb3ff');go.addColorStop(.55,'#1f6fd1');go.addColorStop(1,'#0b2f7a');
+  c.fillStyle=go;c.beginPath();c.arc(cx,cy,er,0,7);c.fill();
+  c.save();c.beginPath();c.arc(cx,cy,er,0,7);c.clip();
+  const cr=Math.cos(-rot),sn=Math.sin(-rot),T=(x,y)=>[cx+(x*cr-y*sn)*er,cy-(x*sn+y*cr)*er];
+  // land
+  const smooth=(poly,k=1)=>{const n=poly.length;let ox=0,oy=0;if(k!==1){for(const p of poly){ox+=p[0];oy+=p[1]}ox/=n;oy/=n}
+    const P=poly.map(p=>T(ox+(p[0]-ox)*k,oy+(p[1]-oy)*k));c.beginPath();
+    for(let i=0;i<=n;i++){const a=P[i%n],b=P[(i+1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];i?c.quadraticCurveTo(a[0],a[1],m[0],m[1]):c.moveTo(m[0],m[1])}c.closePath()};
+  c.lineJoin='round';
+  for(const poly of CONT){smooth(poly,1.06);c.fillStyle='rgba(120,215,255,.28)';c.fill()} // shallow shelf
+  for(const poly of CONT){smooth(poly);
+    const lg=c.createLinearGradient(cx-er,cy-er,cx+er,cy+er);lg.addColorStop(0,'#7cc95f');lg.addColorStop(.5,'#3f9a4a');lg.addColorStop(1,'#a89356');c.fillStyle=lg;c.fill();
+    c.strokeStyle='rgba(230,215,150,.55)';c.lineWidth=Math.max(1,er/160);c.stroke();
+    smooth(poly,.55);c.fillStyle='rgba(40,110,50,.55)';c.fill();
+    smooth(poly,.28);c.fillStyle='rgba(170,140,90,.6)';c.fill()}
+  // ice cap (north pole is centre: we look from above the pole)
+  smooth(ICE);const ig=c.createRadialGradient(cx,cy,0,cx,cy,er*.22);ig.addColorStop(0,'#ffffff');ig.addColorStop(1,'#cfe6ff');c.fillStyle=ig;c.fill();c.strokeStyle='rgba(180,220,255,.7)';c.lineWidth=1;c.stroke();
+  // clouds (rotate a bit faster)
+  const cro=rot*1.15+perf/60000;
+  for(const k of CLOUDS){const a=k.a-cro,x=cx+Math.cos(a)*k.d*er,y=cy-Math.sin(a)*k.d*er;c.save();c.translate(x,y);c.rotate(-a+Math.PI/2);
+    for(const [px,py,pr] of k.p){const rr=pr*er,g=c.createRadialGradient(px*er,py*er,0,px*er,py*er,rr);g.addColorStop(0,`rgba(255,255,255,${k.o})`);g.addColorStop(.6,`rgba(255,255,255,${k.o*.6})`);g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.arc(px*er,py*er,rr,0,7);c.fill()}
+    c.restore()}
+  // night side
+  const nx=cx-SUN[0]*er,ny=cy+SUN[1]*er,ng=c.createLinearGradient(cx+SUN[0]*er*.15,cy-SUN[1]*er*.15,nx,ny);
+  ng.addColorStop(0,'rgba(2,6,25,0)');ng.addColorStop(.28,'rgba(2,6,25,.55)');ng.addColorStop(1,'rgba(2,6,25,.82)');c.fillStyle=ng;c.fillRect(cx-er,cy-er,er*2,er*2);
+  // city lights on night side
+  if(er>40){for(const q0 of CITY){const q=T(q0[0],q0[1]),dx=(q[0]-cx)/er,dy=-(q[1]-cy)/er,dn=dx*SUN[0]+dy*SUN[1];if(dn<-.15){c.fillStyle=`rgba(255,214,120,${clamp(-dn,0,1)*.9})`;c.beginPath();c.arc(q[0],q[1],Math.max(.8,er/220),0,7);c.fill()}}}
+  // specular
+  const sp=c.createRadialGradient(cx+SUN[0]*er*.5,cy-SUN[1]*er*.5,0,cx+SUN[0]*er*.5,cy-SUN[1]*er*.5,er*.6);sp.addColorStop(0,'rgba(255,255,255,.22)');sp.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sp;c.fillRect(cx-er,cy-er,er*2,er*2);
+  c.restore();
+  // rim
+  c.strokeStyle='rgba(150,220,255,.55)';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,er,0,7);c.stroke();
+}
+
+function rocket(x,y,ang,sz,flame){
+  c.save();c.translate(x,y);c.rotate(ang);
+  if(flame>0){const f=sz*(1.1+Math.random()*.7)*Math.min(1,flame);const fg=c.createLinearGradient(-sz*.6,0,-sz*.6-f,0);fg.addColorStop(0,'#fff6c2');fg.addColorStop(.35,'#ffd43b');fg.addColorStop(1,'rgba(255,93,115,0)');
+    c.fillStyle=fg;c.beginPath();c.moveTo(-sz*.55,-sz*.2);c.quadraticCurveTo(-sz*.6-f,0,-sz*.55,sz*.2);c.closePath();c.fill()}
+  // fins
+  c.fillStyle='#ff5d73';c.beginPath();c.moveTo(-sz*.45,-sz*.18);c.lineTo(-sz*.7,-sz*.42);c.lineTo(-sz*.2,-sz*.2);c.closePath();c.fill();
+  c.beginPath();c.moveTo(-sz*.45,sz*.18);c.lineTo(-sz*.7,sz*.42);c.lineTo(-sz*.2,sz*.2);c.closePath();c.fill();
+  // body
+  const bg=c.createLinearGradient(0,-sz*.25,0,sz*.25);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#b9c0e6');c.fillStyle=bg;
+  c.beginPath();c.moveTo(-sz*.55,-sz*.2);c.lineTo(sz*.25,-sz*.2);c.quadraticCurveTo(sz*.62,-sz*.12,sz*.7,0);c.quadraticCurveTo(sz*.62,sz*.12,sz*.25,sz*.2);c.lineTo(-sz*.55,sz*.2);c.closePath();c.fill();
+  c.fillStyle='#ff5d73';c.beginPath();c.moveTo(sz*.38,-sz*.17);c.quadraticCurveTo(sz*.62,-sz*.12,sz*.7,0);c.quadraticCurveTo(sz*.62,sz*.12,sz*.38,sz*.17);c.closePath();c.fill();
+  c.fillStyle='#5ee7ff';c.strokeStyle='#3b2bd1';c.lineWidth=1.5;c.beginPath();c.arc(sz*.08,0,sz*.1,0,7);c.fill();c.stroke();
+  c.fillStyle='#3b2bd1';c.fillRect(-sz*.4,-sz*.2,sz*.06,sz*.4);
+  c.restore();
+}
 
 function viewTarget(){
   const st=S.run?{p:S.p,u:S.u}:initState();const E=S.run?S.launch.E:elems(st.p,st.u);
-  const r0=R+S.h*1000;let t=Math.max(R*1.25,r0*1.15);
+  const r0=R+S.h*1000;let t=Math.max(R*1.3,r0*1.18);
   if(E.eps<0&&isFinite(E.ra))t=Math.max(t,Math.min(E.ra*1.12,70*R));
   if(E.eps>=0)t=Math.max(t,S.run?Math.hypot(S.p[0],S.p[1])*1.2:r0*3);
-  if(S.active==='geo'||S.h>20000)t=Math.max(t,42164e3*1.1);
+  if(S.active==='geo'||S.h>20000)t=Math.max(t,42164e3*1.12);
   return t;
 }
 
+let dash=0;
 function drawOrbit(dt){
-  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1030');g.addColorStop(1,'#141a46');c.fillStyle=g;c.fillRect(0,0,W,H);stars();
   S.viewR+=(viewTarget()-S.viewR)*Math.min(1,dt*3);
-  const sc=Math.min(W,H)/2*.92/S.viewR,cx=W/2,cy=H/2;
+  const sc=Math.min(W,H)/2*.86/S.viewR,cx=W/2,cy=H/2-H*.03;
+  c.save();
+  if(S.shake>0){c.translate(rnd(-S.shake,S.shake),rnd(-S.shake,S.shake));S.shake*=Math.pow(.02,dt)}
+  background([-S.p[0]*sc*.02,S.p[1]*sc*.02]);
   const X=p=>cx+p[0]*sc,Y=p=>cy-p[1]*sc;
-  // GSO ring
-  const rg=42164e3*sc;if(rg<Math.max(W,H)){c.setLineDash([2,6]);c.strokeStyle='rgba(255,212,59,.45)';c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,rg,0,7);c.stroke();c.setLineDash([]);
-    c.fillStyle='rgba(255,212,59,.75)';c.font='12px PT Sans';c.fillText('ГСО (35 786 км)',cx+rg*.72+4,cy-rg*.72)}
-  // atmosphere + earth
-  const er=R*sc;
-  const ga=c.createRadialGradient(cx,cy,er*.98,cx,cy,er*1.08+4);ga.addColorStop(0,'rgba(120,180,255,.55)');ga.addColorStop(1,'rgba(120,180,255,0)');c.fillStyle=ga;c.beginPath();c.arc(cx,cy,er*1.08+4,0,7);c.fill();
-  const ge=c.createRadialGradient(cx-er*.35,cy-er*.35,er*.1,cx,cy,er);ge.addColorStop(0,'#5fa8ff');ge.addColorStop(1,'#1747a6');c.fillStyle=ge;c.beginPath();c.arc(cx,cy,er,0,7);c.fill();
-  c.save();c.beginPath();c.arc(cx,cy,er,0,7);c.clip();c.fillStyle='rgba(90,170,90,.75)';
-  const rot=S.run?S.t/SIDEREAL*2*Math.PI:0;
-  for(const l of LAND){const a=Math.atan2(l[1],l[0])-rot,d=Math.hypot(l[0],l[1]);c.beginPath();c.ellipse(cx+Math.cos(a)*d*er,cy-Math.sin(a)*d*er,l[2]*er,l[3]*er,l[4]-rot,0,7);c.fill()}
-  c.restore();
-  c.fillStyle='rgba(255,255,255,.85)';c.font='600 13px Rubik';c.textAlign='center';if(er>30)c.fillText('Жер',cx,cy+5);c.textAlign='left';
+  // reference rings
+  const ring=(r,col,dashA,label,lx)=>{const rr=r*sc;if(rr>Math.max(W,H)*1.2||rr<R*sc+4)return;c.save();c.setLineDash(dashA);c.strokeStyle=col;c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,rr,0,7);c.stroke();c.restore();
+    if(label){c.fillStyle=col;c.font='700 11px JetBrains Mono,monospace';const a=lx||-.6;c.fillText(label,cx+Math.cos(a)*rr+6,cy+Math.sin(a)*rr)}};
+  ring(42164e3,'rgba(255,212,59,.6)',[2,6],'ГСО · 35 786 км',-.75);
+  if(S.active==='iss'||Math.abs(S.h-400)<60)ring(R+400e3,'rgba(94,231,255,.45)',[3,5],'ХҒС · 400 км',-.35);
+  drawEarth(cx,cy,R*sc);
   // launch mast
-  const r0=R+S.h*1000;
-  c.strokeStyle='#ffd43b';c.lineWidth=2;c.beginPath();c.moveTo(cx,cy-er);c.lineTo(cx,cy-r0*sc);c.stroke();
-  // prediction
-  const st=S.run?{p:S.p,u:S.u}:initState();const E=elems(st.p,st.u);
-  c.setLineDash([6,6]);c.strokeStyle=S.run?'rgba(255,212,59,.35)':'rgba(255,212,59,.9)';c.lineWidth=1.6;c.beginPath();
-  let pen=false;const lim=S.viewR*3;
-  for(let i=0;i<=720;i++){const th=i/720*2*Math.PI,den=1+E.e*Math.cos(th-E.w);let rr=den>1e-3?E.sl/den:Infinity;
+  const r0=R+S.h*1000,er=R*sc,mx=cx,my=cy-r0*sc;
+  c.strokeStyle='rgba(255,212,59,.85)';c.lineWidth=2;c.setLineDash([4,3]);c.beginPath();c.moveTo(cx,cy-er);c.lineTo(mx,my);c.stroke();c.setLineDash([]);
+  c.fillStyle='#ffd43b';c.beginPath();c.arc(mx,my,3,0,7);c.fill();
+  if(!S.run&&S.h>0){c.fillStyle='rgba(255,212,59,.9)';c.font='700 11px JetBrains Mono,monospace';c.fillText('h = '+fint(S.h)+' км',mx+8,(cy-er+my)/2+4)}
+  // predicted trajectory
+  const st=S.run?{p:S.p,u:S.u}:initState(),E=elems(st.p,st.u);
+  dash=(dash+dt*30)%24;c.save();c.setLineDash([8,8]);c.lineDashOffset=-dash;
+  c.strokeStyle=S.run?'rgba(255,212,59,.32)':'rgba(255,212,59,.95)';c.lineWidth=S.run?1.4:2;if(!S.run){c.shadowColor='#ffd43b';c.shadowBlur=8}
+  c.beginPath();let pen=false;const lim=S.viewR*3;
+  for(let i=0;i<=900;i++){const th=i/900*2*Math.PI,den=1+E.e*Math.cos(th-E.w),rr=den>1e-3?E.sl/den:Infinity;
     if(!(rr<lim)||rr<R){pen=false;continue}const px=cx+rr*Math.cos(th)*sc,py=cy-rr*Math.sin(th)*sc;if(pen)c.lineTo(px,py);else{c.moveTo(px,py);pen=true}}
-  c.stroke();c.setLineDash([]);
-  // trail
-  if(S.trail.length>1){c.strokeStyle='#5ee7ff';c.lineWidth=2;c.beginPath();c.moveTo(X(S.trail[0]),Y(S.trail[0]));for(const p of S.trail)c.lineTo(X(p),Y(p));c.lineTo(X(S.p),Y(S.p));c.stroke()}
+  c.stroke();c.restore();
+  // apsides labels
+  if(E.eps<0&&E.rp>=R&&E.e>0.02){const lab=(th,t)=>{const den=1+E.e*Math.cos(th-E.w),rr=E.sl/den,px=cx+rr*Math.cos(th)*sc,py=cy-rr*Math.sin(th)*sc;
+      c.fillStyle='#ffd43b';c.beginPath();c.arc(px,py,4,0,7);c.fill();c.font='700 11px JetBrains Mono,monospace';c.fillText(t,px+7,py-6)};
+    lab(E.w,'перигей');if(isFinite(E.ra))lab(E.w+Math.PI,'апогей')}
+  // trail (fading)
+  const tr=S.trail.concat([S.p]),N=tr.length;
+  if(N>1){c.lineCap='round';const chunk=Math.max(1,Math.floor(N/60));
+    for(let i=0;i<N-1;i+=chunk){const j=Math.min(N-1,i+chunk),f=j/(N-1);c.strokeStyle=`rgba(94,231,255,${.15+.85*f})`;c.lineWidth=1.2+1.8*f;c.beginPath();c.moveTo(X(tr[i]),Y(tr[i]));for(let k=i+1;k<=j;k++)c.lineTo(X(tr[k]),Y(tr[k]));c.stroke()}}
+  // particles
+  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.l-=dt;if(f.l<=0){FX.splice(i,1);continue}
+    const al=f.l/f.L,px=X(f.p),py=Y(f.p);
+    if(f.ring){const rr=(1-al)*80;c.strokeStyle=`rgba(255,214,120,${al})`;c.lineWidth=3*al+1;c.beginPath();c.arc(px,py,rr,0,7);c.stroke();continue}
+    f.ox+=f.vx*dt;f.oy+=f.vy*dt;f.vy+=f.g*dt;f.vx*=.985;
+    c.globalAlpha=f.sm?al*.5:al;c.fillStyle=f.c;c.beginPath();c.arc(px+f.ox,py+f.oy,f.sm?f.r*(2-al):f.r,0,7);c.fill()}
+  c.globalAlpha=1;
   // body
   const bx=X(S.p),by=Y(S.p),r=Math.hypot(S.p[0],S.p[1]);
-  if(S.impact){c.strokeStyle='#ff5a5a';c.lineWidth=3;c.beginPath();c.moveTo(bx-7,by-7);c.lineTo(bx+7,by+7);c.moveTo(bx+7,by-7);c.lineTo(bx-7,by+7);c.stroke()}
+  if(S.impact){c.fillStyle='rgba(40,20,10,.8)';c.beginPath();c.arc(bx,by,6,0,7);c.fill();c.strokeStyle='#ff5d73';c.lineWidth=2.5;c.beginPath();c.moveTo(bx-6,by-6);c.lineTo(bx+6,by+6);c.moveTo(bx+6,by-6);c.lineTo(bx-6,by+6);c.stroke()}
   else{
-    const sp=Math.hypot(S.u[0],S.u[1]);
-    if(sp>1)arrow(bx,by,bx+S.u[0]/sp*clamp(sp/8000*70,14,110),by-S.u[1]/sp*clamp(sp/8000*70,14,110),'#5df29b');
-    const gh=MU/(r*r);arrow(bx,by,bx-S.p[0]/r*clamp(gh/G0*45,8,60),by+S.p[1]/r*clamp(gh/G0*45,8,60),'#ff6b6b');
-    c.fillStyle='#fff';c.beginPath();c.arc(bx,by,5,0,7);c.fill();
-    c.fillStyle='#ffd43b';c.fillRect(bx-9,by-2,5,4);c.fillRect(bx+4,by-2,5,4);
+    const sp=Math.hypot(S.u[0],S.u[1]),ux=sp>1?S.u[0]/sp:1,uy=sp>1?S.u[1]/sp:0,ang=Math.atan2(-uy,ux);
+    if(S.run){
+      const L1=clamp(sp/8000*70,16,115);arrow(bx,by,bx+ux*L1,by-uy*L1,'#3ddc84',3,10);
+      const gh=MU/(r*r),L2=clamp(gh/G0*48,10,60);arrow(bx,by,bx-S.p[0]/r*L2,by+S.p[1]/r*L2,'#ff5d73',3,10);
+    }else{
+      const L1=clamp(S.v/8*70,16,115);c.save();c.setLineDash([3,4]);arrow(bx,by,bx+ux*L1,by-uy*L1,'rgba(61,220,132,.9)',2.2);c.restore();
+    }
+    // glow
+    const gl=c.createRadialGradient(bx,by,0,bx,by,22);gl.addColorStop(0,'rgba(94,231,255,.5)');gl.addColorStop(1,'rgba(94,231,255,0)');c.fillStyle=gl;c.beginPath();c.arc(bx,by,22,0,7);c.fill();
+    const shk=S.cd>0?rnd(-1.2,1.2):0;
+    rocket(bx+shk,by+shk,ang,22,S.flame);
+    if(S.flame>0&&S.run&&!S.paused){S.flame-=dt;for(let k=0;k<3;k++)exhaust(bx,by,ux,-uy)}
   }
-  // HUD
-  c.fillStyle='rgba(255,255,255,.92)';c.font='13px PT Sans';
-  c.fillText('t = '+ftime(S.t),12,20);if(S.run)c.fillText('уақыт ×'+fint(S.warp),12,38);
-  c.fillStyle='#5df29b';c.fillText('→ жылдамдық',12,H-34);c.fillStyle='#ff6b6b';c.fillText('→ тартылыс күші (g)',12,H-16);
-  // scale bar
-  const nice=[100,200,500,1000,2000,5000,10000,20000,50000,100000];let km=nice.find(k=>k*1000*sc>70)||100000;const L=km*1000*sc;
-  c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(W-12-L,H-16);c.lineTo(W-12,H-16);c.moveTo(W-12-L,H-21);c.lineTo(W-12-L,H-11);c.moveTo(W-12,H-21);c.lineTo(W-12,H-11);c.stroke();
-  c.fillStyle='#fff';c.textAlign='right';c.fillText(fint(km)+' км',W-12,H-26);c.textAlign='left';
-  if(S.paused){c.fillStyle='rgba(255,255,255,.9)';c.font='700 16px Rubik';c.fillText('⏸ Кідіріс',W/2-40,26)}
+  // floating texts
+  for(let i=FT.length-1;i>=0;i--){const f=FT[i];f.l-=dt;if(f.l<=0){FT.splice(i,1);continue}c.globalAlpha=Math.min(1,f.l);c.fillStyle='#ffd43b';c.font='800 15px Rubik';c.fillText(f.t,X(f.p)+14,Y(f.p)-14-(1.6-f.l)*24)}
+  c.globalAlpha=1;
+  // escape streaks
+  if(S.escaping>0){S.escaping-=dt;c.strokeStyle=`rgba(192,139,255,${S.escaping/2*.6})`;c.lineWidth=1.5;for(let k=0;k<26;k++){const a=k/26*6.28,r1=60+((perf/3+k*37)%300),r2=r1+40;c.beginPath();c.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);c.stroke()}}
+  // legend + scale
+  const by0=H-SBH-14;
+  c.font='600 11.5px JetBrains Mono,monospace';c.fillStyle='#3ddc84';c.fillText('━▶ жылдамдық v',14,by0-20);c.fillStyle='#ff5d73';c.fillText('━▶ тартылыс күші',14,by0-4);
+  const nice=[100,200,500,1000,2000,5000,10000,20000,50000,100000];const km=nice.find(k=>k*1000*sc>70)||100000,L=km*1000*sc;
+  c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(W-14-L,by0);c.lineTo(W-14,by0);c.moveTo(W-14-L,by0-5);c.lineTo(W-14-L,by0+5);c.moveTo(W-14,by0-5);c.lineTo(W-14,by0+5);c.stroke();
+  c.fillStyle='#fff';c.textAlign='right';c.fillText(fint(km)+' км',W-14,by0-9);c.textAlign='left';
+  if(S.paused){c.fillStyle='rgba(5,8,22,.45)';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 30px Rubik';c.textAlign='center';c.fillText('⏸ КІДІРІС',W/2,H/2);c.textAlign='left'}
+  c.restore();
 }
 
 function updateFly(){
   const r=Math.hypot(S.p[0],S.p[1]),v=Math.hypot(S.u[0],S.u[1]);
-  $('ft').textContent=ftime(S.t);$('fh').textContent=fint((r-R)/1000)+' км';$('fv').textContent=fmt(v/1000,2)+' км/с';
+  $('ft').textContent=hms(S.t);$('fh').textContent=fint((r-R)/1000)+' км';$('fv').textContent=fmt(v/1000,2)+' км/с';
   $('fg').textContent=fmt(MU/(r*r),2)+' м/с²';$('fl').textContent=S.laps;
+  if(S.cd>0)setChip($('hudType'),'hudTypeT','КЕРІ САНАҚ','c-esc');
+  else if(!S.run)setChip($('hudType'),'hudTypeT','ДАЙЫН','c-idle');
+  else if(S.impact)setChip($('hudType'),'hudTypeT','ҚҰЛАДЫ','c-bad');
+  else if(S.ended)setChip($('hudType'),'hudTypeT','ЖЕРДЕН КЕТТІ','c-esc');
+  else{const [tx,cl]=classify(S.launch.E);setChip($('hudType'),'hudTypeT',S.paused?'КІДІРІС':tx.toUpperCase(),cl)}
+  $('hudWarp').textContent=S.run?'УАҚЫТ ×'+fint(S.warp):'УАҚЫТ ×—';
 }
 
 /* ---------- lift ---------- */
 const LF=S.lift;
-function liftSet(a){LF.a=clamp(a,-LF.g,20);$('laN').value=fmt(LF.a,1).replace(',','.');$('laR').value=LF.a}
+function liftSet(a){LF.a=clamp(a,-LF.g,20);$('laN').value=(Math.round(LF.a*10)/10).toString();$('laR').value=LF.a;paint($('laR'))}
 function liftLimits(){$('laR').min=-LF.g;$('laR').max=20;$('laN').min=-LF.g;$('laN').max=20}
-$('mN').value=LF.m;$('mR').value=LF.m;
-$('mN').onchange=()=>{LF.m=clamp(+$('mN').value||50,20,150);$('mR').value=LF.m;$('mN').value=LF.m};
-$('mR').oninput=()=>{LF.m=+$('mR').value;$('mN').value=LF.m};
+$('mN').value=LF.m;$('mR').value=LF.m;paint($('mR'));
+$('mN').onchange=()=>{LF.m=clamp(+$('mN').value||50,20,150);$('mR').value=LF.m;$('mN').value=LF.m;paint($('mR'))};
+$('mR').oninput=()=>{LF.m=+$('mR').value;$('mN').value=LF.m;paint($('mR'))};
 $('laN').onchange=()=>liftSet(parseFloat(String($('laN').value).replace(',','.'))||0);
 $('laR').oninput=()=>liftSet(+$('laR').value);
-document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const v=b.dataset.a;liftSet(v==='free'?-LF.g:+v);if(v==='free')say('✂ Трос үзілді! Лифт пен адам бірдей үдеумен (g) түседі — таразыға ешкім басым түспейді.','info')});
-$('stopLift').onclick=()=>{LF.v=0;liftSet(0)};
-const pl=$('planets');PLANETS.forEach((p,i)=>{const b=document.createElement('button');b.className='btn sm'+(i===0?' on':'');b.textContent=p[0]+' · g = '+fmt(p[1],2);b.onclick=()=>{LF.pl=i;LF.g=p[1];pl.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on',j===i));liftLimits();liftSet(Math.max(LF.a,-LF.g))};pl.appendChild(b)});
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ac();sfx.click();const v=b.dataset.a;liftSet(v==='free'?-LF.g:+v);if(v==='free'){noise(.4,.15,1800);say('✂ Трос үзілді! Лифт пен адам бірдей g үдеуімен түседі, сондықтан таразыға ешкім басылмайды.','info','✂️')}});
+$('stopLift').onclick=()=>{sfx.click();LF.v=0;liftSet(0)};
+const pl=$('planets');PLANETS.forEach((p,i)=>{const b=document.createElement('button');b.className=i===0?'on':'';b.innerHTML=`<span class="pl" style="background:${p[2]}"></span>${p[0]}<small>g = ${fmt(p[1],2)}</small>`;
+  b.onclick=()=>{sfx.click();LF.pl=i;LF.g=p[1];pl.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on',j===i));liftLimits();liftSet(Math.max(LF.a,-LF.g))};pl.appendChild(b)});
 liftLimits();liftSet(0);
 
 function stepLift(dt){
   LF.v=clamp(LF.v+LF.a*dt,-200,200);LF.y+=LF.v*dt;
-  const P=LF.m*(LF.g+LF.a),mg=LF.m*LF.g;
-  if(Math.abs(P)<0.5){LF.hold0+=dt;if(LF.hold0>1&&markPart('lift',0))say('✅ <b>Салмақсыздық!</b> a = −g болғанда P = m(g + a) = 0. Масса сол күйі, бірақ таразыға қысым жоқ.','good',8000)}else LF.hold0=0;
-  if(P>=2*mg-0.5){LF.hold2+=dt;if(LF.hold2>1&&markPart('lift',1))say(`✅ <b>Асқын салмақ!</b> a = ${fmt(LF.a,1)} м/с² ≥ g болғанда P ≥ 2mg. Ұшқыштар мен ғарышкерлер ұшу кезінде осындай (3–5 есе) жүктеме сезінеді.`,'good',8000)}else LF.hold2=0;
-  $('lmg').textContent=fint(mg)+' Н';$('lP').textContent=fint(P)+' Н';$('lS').textContent=fmt(P/G0,1)+' кг';$('lK').textContent=fmt(P/mg,2)+' есе';
-  $('lV').textContent=fmt(LF.v,1)+' м/с '+(Math.abs(LF.v)<0.05?'':LF.v>0?'↑':'↓');
+  const P=LF.m*(LF.g+LF.a),mg=LF.m*LF.g;LF.gauge+=(P/mg-LF.gauge)*Math.min(1,dt*6);
+  if(Math.abs(P)<0.5){LF.hold0+=dt;if(LF.hold0>1&&markPart('lift',0))say('✅ <b>Салмақсыздық!</b> a = −g болғанда P = m(g + a) = 0. Масса сол күйінде, бірақ таразыға қысым жоқ: заттар ауада қалқиды.','good','🪐',8000)}else LF.hold0=0;
+  if(P>=2*mg-0.5){LF.hold2+=dt;if(LF.hold2>1&&markPart('lift',1))say(`✅ <b>Асқын салмақ!</b> a = ${fmt(LF.a,1)} м/с² ≥ g болғанда P ≥ 2mg. Ұшқыштар мен ғарышкерлер ұшу кезінде 3–5 есе жүктеме сезінеді.`,'good','🏋️',8000)}else LF.hold2=0;
+  $('lmg').textContent=fint(mg)+' Н';$('lP').textContent=fint(P)+' Н';$('lS').textContent=fmt(P/G0,1)+' кг';$('lK').textContent=fmt(P/mg,2)+' ×';
+  $('lV').textContent=fmt(Math.abs(LF.v),1)+' м/с '+(Math.abs(LF.v)<0.05?'· тұр':LF.v>0?'↑ жоғары':'↓ төмен');
 }
-function drawLift(){
-  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b1f4a');g.addColorStop(1,'#2a2f66');c.fillStyle=g;c.fillRect(0,0,W,H);
-  const sw=Math.min(W*.46,300),sx=W/2-sw/2;
-  c.fillStyle='#262b5c';c.fillRect(sx-14,0,sw+28,H);c.fillStyle='#1a1d44';c.fillRect(sx,0,sw,H);
-  // floors scroll (3 m per floor, 1 m = px)
-  const ppm=Math.min(H/9,60),off=(LF.y*ppm)%(3*ppm);
-  c.font='12px PT Sans';
-  for(let k=-4;k<6;k++){const y=H/2+off+k*3*ppm;c.fillStyle='#3a3f7a';c.fillRect(sx-14,y,sw+28,6);
-    const fl=Math.floor(LF.y/3)-k;c.fillStyle='rgba(255,255,255,.55)';c.fillText(fl+'-қабат',sx+sw+20,y+4)}
-  // cable
-  const cw=sw*.72,ch=Math.min(H*.52,ppm*3.2),cx0=W/2-cw/2,cy0=H/2-ch/2;
-  if(!(LF.a<=-LF.g+1e-6)){c.strokeStyle='#9aa0c8';c.lineWidth=2;c.beginPath();c.moveTo(W/2,0);c.lineTo(W/2,cy0);c.stroke()}
-  else{c.strokeStyle='#9aa0c8';c.lineWidth=2;c.beginPath();c.moveTo(W/2,0);c.lineTo(W/2,cy0*.5);c.stroke();c.fillStyle='#ff6b6b';c.font='700 14px Rubik';c.fillText('✂',W/2+6,cy0*.5)}
+const hash=n=>{let x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
+function kid(px,foot,sc,squash,flt,mood){
+  c.save();c.translate(px,foot-flt);if(flt)c.rotate(Math.sin(perf/700)*.12);c.scale(1,squash);
+  const L=sc;
+  // legs
+  c.strokeStyle='#22265a';c.lineWidth=L*.11;c.lineCap='round';
+  const spread=flt?Math.sin(perf/500)*L*.08:0;
+  c.beginPath();c.moveTo(-L*.08,-L*.5);c.lineTo(-L*.12-spread,0);c.moveTo(L*.08,-L*.5);c.lineTo(L*.12+spread,0);c.stroke();
+  c.fillStyle='#fff';rrect(-L*.2-spread,-L*.04,L*.15,L*.07,L*.03);c.fill();rrect(L*.05+spread,-L*.04,L*.15,L*.07,L*.03);c.fill();
+  // body (hoodie)
+  const hg=c.createLinearGradient(0,-L*1.05,0,-L*.45);hg.addColorStop(0,'#7b6cff');hg.addColorStop(1,'#3b2bd1');c.fillStyle=hg;rrect(-L*.2,-L*1.02,L*.4,L*.56,L*.12);c.fill();
+  c.fillStyle='#ffd43b';c.font=`900 ${L*.18}px Rubik`;c.textAlign='center';c.fillText('Q',0,-L*.66);
+  // arms
+  const up=flt?-1:mood==='heavy'?.2:.75;
+  c.strokeStyle='#5b4cf0';c.lineWidth=L*.1;
+  c.beginPath();c.moveTo(-L*.18,-L*.92);c.lineTo(-L*.38,-L*.92+L*.32*up);c.moveTo(L*.18,-L*.92);c.lineTo(L*.38,-L*.92+L*.32*up);c.stroke();
+  c.fillStyle='#ffd7b0';c.beginPath();c.arc(-L*.38,-L*.92+L*.32*up,L*.055,0,7);c.arc(L*.38,-L*.92+L*.32*up,L*.055,0,7);c.fill();
+  // head
+  const hy=-L*1.22;c.fillStyle='#ffd7b0';c.beginPath();c.arc(0,hy,L*.2,0,7);c.fill();
+  // hair
+  c.fillStyle='#2b1d14';c.beginPath();
+  if(flt){for(let i=-3;i<=3;i++){c.moveTo(i*L*.05,hy-L*.16);c.lineTo(i*L*.06+Math.sin(perf/300+i)*L*.03,hy-L*.36);c.lineTo(i*L*.05+L*.03,hy-L*.16)}c.fill();c.beginPath();c.arc(0,hy,L*.2,Math.PI*1.05,Math.PI*1.95);c.fill()}
+  else{c.arc(0,hy,L*.205,Math.PI*1.02,Math.PI*1.98);c.fill()}
+  // eyes & mouth
+  c.fillStyle='#17153a';
+  if(mood==='heavy'){c.lineWidth=L*.025;c.strokeStyle='#17153a';c.beginPath();c.moveTo(-L*.11,hy-L*.02);c.lineTo(-L*.04,hy);c.moveTo(L*.11,hy-L*.02);c.lineTo(L*.04,hy);c.stroke()}
+  else{c.beginPath();c.arc(-L*.07,hy-L*.01,L*.025,0,7);c.arc(L*.07,hy-L*.01,L*.025,0,7);c.fill()}
+  c.strokeStyle='#17153a';c.lineWidth=L*.022;c.beginPath();
+  if(flt){c.fillStyle='#7a2b2b';c.beginPath();c.ellipse(0,hy+L*.09,L*.04,L*.05,0,0,7);c.fill()}
+  else if(mood==='heavy'){c.moveTo(-L*.07,hy+L*.1);c.lineTo(L*.07,hy+L*.1);c.stroke()}
+  else{c.arc(0,hy+L*.05,L*.07,.2*Math.PI,.8*Math.PI);c.stroke()}
+  c.fillStyle='rgba(255,120,120,.35)';c.beginPath();c.arc(-L*.12,hy+L*.06,L*.035,0,7);c.arc(L*.12,hy+L*.06,L*.035,0,7);c.fill();
+  c.restore();c.textAlign='left';
+}
+function gauge(x,y,r,val){
+  c.save();c.fillStyle='rgba(5,10,30,.7)';c.strokeStyle='rgba(255,255,255,.15)';c.lineWidth=1;rrect(x-r-14,y-r-14,2*r+28,r+48,16);c.fill();c.stroke();
+  const a0=Math.PI,a1=2*Math.PI,ang=v=>a0+(a1-a0)*clamp(v/3,0,1);
+  const zones=[[0,.15,'#c08bff'],[.15,.8,'#5ee7ff'],[.8,1.25,'#3ddc84'],[1.25,2,'#ffd43b'],[2,3,'#ff5d73']];
+  c.lineWidth=9;for(const z of zones){c.strokeStyle=z[2];c.beginPath();c.arc(x,y,r,ang(z[0]),ang(z[1]));c.stroke()}
+  c.fillStyle='#fff';c.font='700 10px JetBrains Mono,monospace';c.textAlign='center';
+  for(let v=0;v<=3;v++){const a=ang(v);c.fillText(v,x+Math.cos(a)*(r-18),y+Math.sin(a)*(r-18)+4)}
+  const a=ang(val);c.strokeStyle='#fff';c.lineWidth=3;c.shadowColor='#fff';c.shadowBlur=8;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*(r-6),y+Math.sin(a)*(r-6));c.stroke();c.shadowBlur=0;
+  c.fillStyle='#fff';c.beginPath();c.arc(x,y,5,0,7);c.fill();
+  c.font='800 17px JetBrains Mono,monospace';c.fillText(fmt(val,2)+'g',x,y+24);c.font='700 9.5px JetBrains Mono,monospace';c.fillStyle='#9ea6d8';c.fillText('P / mg',x,y+36);
+  c.restore();c.textAlign='left';
+}
+function drawLift(dt){
+  const P=LF.m*(LF.g+LF.a),mg=LF.m*LF.g,free=P<1,heavy=P>=1.6*mg;
+  // outside sky
+  const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0a0f2e');sky.addColorStop(1,'#2a1f5e');c.fillStyle=sky;c.fillRect(0,0,W,H);
+  for(let i=0;i<70;i++){const x=hash(i)*W,y=((hash(i+99)*H+LF.y*2)%H+H)%H;c.fillStyle='rgba(255,255,255,.5)';c.fillRect(x,y,1.3,1.3)}
+  const ppm=Math.min(H/9,62),off=((LF.y*ppm)%(3*ppm)+3*ppm)%(3*ppm);
+  // building
+  const bw=Math.min(W*.86,560),bx=W/2-bw/2,sw=Math.min(bw*.42,230),sx=W/2-sw/2;
+  c.fillStyle='#2b2f63';c.fillRect(bx,0,bw,H);
+  const baseFloor=Math.floor(LF.y/3);
+  for(let k=-4;k<6;k++){const y=H/2+off+k*3*ppm,fl=baseFloor-k;
+    // windows on facade
+    for(const side of [0,1]){const x0=side?sx+sw+16:bx+16,ww=(bw-sw)/2-32;const nW=Math.max(1,Math.floor(ww/34));
+      for(let j=0;j<nW;j++){const wx=x0+j*(ww/nW)+3,wy=y-3*ppm+ppm*.7,wwid=ww/nW-6,wh=ppm*1.3;const lit=hash(fl*13+j*7+side*3)>.45;
+        c.fillStyle=lit?'#ffd98a':'#1b1f47';rrect(wx,wy,wwid,wh,3);c.fill();if(lit){c.fillStyle='rgba(255,217,138,.18)';c.fillRect(wx-3,wy-3,wwid+6,wh+6)}}}
+    c.fillStyle='#3e4384';c.fillRect(bx,y,bw,7);
+    c.fillStyle='rgba(255,255,255,.55)';c.font='700 11px JetBrains Mono,monospace';c.fillText(fl+'-қабат',bx+6,y-4);
+  }
+  // shaft
+  c.fillStyle='#14173a';c.fillRect(sx,0,sw,H);c.fillStyle='rgba(255,255,255,.05)';c.fillRect(sx+6,0,3,H);c.fillRect(sx+sw-9,0,3,H);
   // cabin
-  c.fillStyle='#e9e7f7';c.fillRect(cx0,cy0,cw,ch);c.strokeStyle='#ffd43b';c.lineWidth=3;c.strokeRect(cx0,cy0,cw,ch);
+  const cw=sw*.84,ch=Math.min(H*.5,ppm*3.3),cx0=W/2-cw/2,cy0=H/2-ch/2;
+  // cable
+  c.strokeStyle='#9aa0c8';c.lineWidth=2.5;c.beginPath();c.moveTo(W/2,0);c.lineTo(W/2,free?cy0*.45:cy0);c.stroke();
+  if(free){c.fillStyle='#ff5d73';c.font='800 16px Rubik';c.fillText('✂',W/2+6,cy0*.45);c.strokeStyle='#9aa0c8';c.beginPath();c.moveTo(W/2,cy0-18+Math.sin(perf/200)*3);c.lineTo(W/2,cy0);c.stroke()}
+  const shake=Math.abs(LF.a)>2?rnd(-.8,.8):0;
+  c.save();c.translate(shake,0);
+  const cg=c.createLinearGradient(cx0,0,cx0+cw,0);cg.addColorStop(0,'#c9cde6');cg.addColorStop(.5,'#f4f5ff');cg.addColorStop(1,'#b8bde0');c.fillStyle=cg;rrect(cx0,cy0,cw,ch,10);c.fill();
+  // doors
+  c.fillStyle='rgba(120,128,180,.25)';c.fillRect(cx0+cw*.08,cy0+ch*.12,cw*.84,ch*.84);c.strokeStyle='rgba(80,86,140,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(W/2,cy0+ch*.12);c.lineTo(W/2,cy0+ch*.96);c.stroke();
+  // ceiling light
+  const lg=c.createRadialGradient(W/2,cy0+6,0,W/2,cy0+6,cw*.6);lg.addColorStop(0,'rgba(255,250,220,.55)');lg.addColorStop(1,'rgba(255,250,220,0)');c.fillStyle=lg;c.fillRect(cx0,cy0,cw,ch);
+  c.fillStyle='#fffbe0';rrect(W/2-22,cy0+3,44,5,2);c.fill();
+  // handrail
+  c.strokeStyle='#8a90bd';c.lineWidth=3;c.beginPath();c.moveTo(cx0+8,cy0+ch*.58);c.lineTo(cx0+cw*.2,cy0+ch*.58);c.moveTo(cx0+cw*.8,cy0+ch*.58);c.lineTo(cx0+cw-8,cy0+ch*.58);c.stroke();
+  // LED floor indicator
+  c.fillStyle='#0a0c22';rrect(W/2-38,cy0-30,76,24,6);c.fill();c.fillStyle='#ff5d73';c.font='800 15px JetBrains Mono,monospace';c.textAlign='center';
+  c.fillText((Math.abs(LF.v)<.05?'•':LF.v>0?'▲':'▼')+' '+baseFloor,W/2,cy0-12);c.textAlign='left';
   // scale
-  const sxs=W/2-cw*.22,sws=cw*.44,sy=cy0+ch-16;c.fillStyle='#3b2bd1';c.fillRect(sxs,sy,sws,12);
-  const P=LF.m*(LF.g+LF.a),mg=LF.m*LF.g;
-  // display
-  c.fillStyle='#0f1235';c.fillRect(W/2-46,cy0+10,92,30);c.fillStyle='#5df29b';c.font='700 18px Rubik';c.textAlign='center';c.fillText(fmt(Math.max(0,P/G0),1)+' кг',W/2,cy0+31);
-  // person (floats if weightless)
-  const fl=P<1?Math.sin(perf/400)*4-10:0,ph=ch*.55,px=W/2,py=sy+fl;
-  c.strokeStyle='#17153a';c.lineWidth=4;c.lineCap='round';
-  c.beginPath();c.moveTo(px-10,py);c.lineTo(px,py-ph*.42);c.lineTo(px+10,py);c.moveTo(px,py-ph*.42);c.lineTo(px,py-ph*.8);
-  const arm=P<1?-.9:.6;c.moveTo(px,py-ph*.72);c.lineTo(px-18,py-ph*.72+18*arm);c.moveTo(px,py-ph*.72);c.lineTo(px+18,py-ph*.72+18*arm);c.stroke();
-  c.fillStyle='#ffd43b';c.beginPath();c.arc(px,py-ph*.8-11,11,0,7);c.fill();c.strokeStyle='#17153a';c.lineWidth=2;c.stroke();
-  // force arrows
-  const k=clamp(70/Math.max(mg,1),0,3);
-  arrow(px+46,py-ph*.45,px+46,py-ph*.45+mg*k,'#ff6b6b',3.5);
-  c.textAlign='left';c.fillStyle='#ff6b6b';c.font='700 13px Rubik';c.fillText('mg',px+54,py-ph*.45+mg*k);
-  if(P>0.5){arrow(px-46,sy,px-46,sy-P*k,'#1f9d55',3.5);c.fillStyle='#1f9d55';c.textAlign='right';c.fillText('N',px-54,sy-P*k+10)}
-  // acceleration arrow
-  if(Math.abs(LF.a)>0.05){const L=clamp(LF.a*12,-130,130);arrow(cx0-30,H/2,cx0-30,H/2-L,'#ffd43b',4);c.fillStyle='#ffd43b';c.textAlign='right';c.fillText('a',cx0-38,H/2-L/2)}
-  c.textAlign='left';
-  c.fillStyle='#fff';c.font='700 16px Rubik';
-  if(P<1)c.fillText('Салмақсыздық!',14,26);else if(P>=2*mg-0.5)c.fillText('Асқын салмақ!',14,26);
-  c.font='13px PT Sans';c.fillStyle='rgba(255,255,255,.85)';c.fillText(PLANETS[LF.pl][0]+': g = '+fmt(LF.g,2)+' м/с²',14,H-16);
+  const sy=cy0+ch-14,sws=cw*.42;c.fillStyle='#3b2bd1';rrect(W/2-sws/2,sy,sws,10,4);c.fill();
+  c.fillStyle='#0a0c22';rrect(W/2-30,sy+1,60,8,2);c.fill();
+  // floating objects when weightless
+  const kidH=ch*.48;
+  if(free){
+    const t=perf/1000;
+    const ballx=cx0+cw*.22+Math.sin(t*.9)*10,bally=cy0+ch*.45+Math.cos(t*1.1)*12;c.fillStyle='#ff9f43';c.beginPath();c.arc(ballx,bally,9,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(ballx,bally,9,t,t+2);c.stroke();
+    c.save();c.translate(cx0+cw*.78+Math.cos(t*.8)*8,cy0+ch*.38+Math.sin(t)*10);c.rotate(t*.8);c.fillStyle='#17153a';rrect(-7,-12,14,24,3);c.fill();c.fillStyle='#5ee7ff';c.fillRect(-5,-9,10,16);c.restore();
+    c.save();c.translate(cx0+cw*.3+Math.cos(t*1.3)*6,cy0+ch*.25+Math.sin(t*.7)*6);c.rotate(-t*.6);c.fillStyle='#3ddc84';c.beginPath();c.arc(0,0,7,0,7);c.fill();c.fillStyle='#2b7a3b';c.fillRect(-1,-10,2,5);c.restore();
+  }
+  const squash=free?1:clamp(1-(P/mg-1)*.07,.82,1.04);
+  kid(W/2,sy,kidH,squash,free?ch*.14+Math.sin(perf/600)*5:0,heavy?'heavy':free?'free':'ok');
+  // display on scale
+  c.fillStyle='#3ddc84';c.font='800 13px JetBrains Mono,monospace';c.textAlign='center';c.fillText(fmt(Math.max(0,P/G0),1)+' кг',W/2,sy+26);c.textAlign='left';
+  // forces
+  const k=clamp(ch*.3/Math.max(mg,1),0,4);
+  arrow(W/2+cw*.34,sy-kidH*.55,W/2+cw*.34,sy-kidH*.55+mg*k,'#ff5d73',4,8);
+  c.fillStyle='#ff5d73';c.font='800 13px Rubik';c.fillText('mg',W/2+cw*.34+8,sy-kidH*.55+mg*k);
+  if(P>0.5){arrow(W/2-cw*.34,sy,W/2-cw*.34,sy-P*k,'#3ddc84',4,8);c.fillStyle='#3ddc84';c.textAlign='right';c.fillText('N',W/2-cw*.34-8,sy-P*k+12);c.textAlign='left'}
+  c.restore();
+  // acceleration arrow (outside cabin)
+  if(Math.abs(LF.a)>0.05){const L=clamp(LF.a*12,-140,140);arrow(cx0-26,H/2,cx0-26,H/2-L,'#ffd43b',5,12);c.fillStyle='#ffd43b';c.font='800 14px Rubik';c.textAlign='right';c.fillText('a',cx0-34,H/2-L/2);c.textAlign='left'}
+  // gauge + status
+  const gr=Math.min(62,W*.11);gauge(W-gr-30,gr+32,gr,LF.gauge);
+  c.font='900 22px Rubik';
+  if(free){c.fillStyle='#c08bff';c.shadowColor='#c08bff';c.shadowBlur=16;c.fillText('САЛМАҚСЫЗДЫҚ!',18,38);c.shadowBlur=0}
+  else if(P>=2*mg-0.5){c.fillStyle='#ff5d73';c.shadowColor='#ff5d73';c.shadowBlur=16;c.fillText('АСҚЫН САЛМАҚ!',18,38);c.shadowBlur=0}
+  c.font='700 12px JetBrains Mono,monospace';c.fillStyle='rgba(255,255,255,.8)';c.fillText(PLANETS[LF.pl][0].toUpperCase()+' · g = '+fmt(LF.g,2)+' м/с²',18,H-18);
 }
 
 /* ---------- tabs ---------- */
-function setTab(t){S.tab=t;$('tabOrbit').classList.toggle('on',t==='orbit');$('tabLift').classList.toggle('on',t==='lift');
-  ['pOrbit','pPred','pFly'].forEach(i=>$(i).classList.toggle('hide',t!=='orbit'));['pLift','pLiftR'].forEach(i=>$(i).classList.toggle('hide',t!=='lift'))}
-$('tabOrbit').onclick=()=>setTab('orbit');$('tabLift').onclick=()=>setTab('lift');
+function setTab(t){S.tab=t;$('tabOrbit').classList.toggle('on',t==='orbit');$('tabLift').classList.toggle('on',t==='lift');$('frame').classList.toggle('lift-mode',t==='lift');
+  ['pOrbit','pPred'].forEach(i=>$(i).classList.toggle('hide',t!=='orbit'));['pLift','pLiftR'].forEach(i=>$(i).classList.toggle('hide',t!=='lift'));resize()}
+$('tabOrbit').onclick=()=>{sfx.click();setTab('orbit')};$('tabLift').onclick=()=>{sfx.click();setTab('lift')};
 
 /* ---------- loop ---------- */
 let last=performance.now(),perf=0,flyT=0;
 function loop(now){
   const dt=clamp((now-last)/1000,0,0.05);last=now;perf=now;
-  if(S.tab==='orbit'){step(dt);drawOrbit(dt);flyT+=dt;if(flyT>.1){flyT=0;updateFly()}}
-  else{stepLift(dt);drawLift()}
+  if(S.tab==='orbit'){if(S.cd>0)countdown(dt);step(dt);drawOrbit(dt);flyT+=dt;if(flyT>.1){flyT=0;updateFly()}}
+  else{stepLift(dt);drawLift(dt)}
   requestAnimationFrame(loop);
 }
 syncInputs();resetFlight();renderMis();resize();
-say('Сәлем, ғарыш инженері! Миссияны таңда немесе биіктік пен жылдамдықты өзгертіп көр: сары үзік сызық ұшырмас бұрын траекторияны болжап көрсетеді.','info',8000);
+say('Сәлем, ғарыш инженері! Миссияны таңда немесе биіктік пен жылдамдықты өзгертіп көр. Сары үзік сызық — компьютердің болжамы, төмендегі шкала жылдамдықтың қай аймақта екенін көрсетеді.','info','👋',9000);
 requestAnimationFrame(loop);
 })();
 </script>
