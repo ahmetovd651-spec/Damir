@@ -49,9 +49,32 @@ def piper_model():
     return path
 
 
+AZURE_REGION = os.environ.get("AZURE_SPEECH_REGION", "westeurope")
+AZURE_VOICES = {"aigul": "kk-KZ-AigulNeural", "daulet": "kk-KZ-DauletNeural"}
+
+
+def azure_tts(text, path, voice, speed):
+    """Microsoft Azure Speech — ең табиғи қазақша дауыс (Айгүл / Дәулет).
+    Кілт AZURE_SPEECH_KEY айнымалысынан алынады (бұлттағы сессияда прокси өзі қосады)."""
+    from xml.sax.saxutils import escape
+    rate = f"{round((1 / speed - 1) * 100):+d}%"
+    ssml = (f"<speak version='1.0' xml:lang='kk-KZ'><voice name='{AZURE_VOICES[voice]}'>"
+            f"<prosody rate='{rate}'>{escape(text)}</prosody></voice></speak>")
+    cmd = ["curl", "-sSf", "-X", "POST",
+           f"https://{AZURE_REGION}.tts.speech.microsoft.com/cognitiveservices/v1",
+           "-H", "Content-Type: application/ssml+xml",
+           "-H", "X-Microsoft-OutputFormat: riff-24khz-16bit-mono-pcm",
+           "-H", "User-Agent: make-video",
+           "-H", "Ocp-Apim-Subscription-Key: " + os.environ.get("AZURE_SPEECH_KEY", "proxy-injected"),
+           "--data-binary", "@-", "-o", path]
+    subprocess.run(cmd, input=ssml.encode("utf-8"), check=True)
+
+
 def tts(text, path, voice="raya", speed=1.0):
-    """voice: raya/iseke/f1/f2/f3/m2 — Piper нейрондық дауысы; "espeak" — ескі робот дауыс.
+    """voice: aigul/daulet — Azure (ең жақсы); raya/iseke/f1/f2/f3/m2 — Piper нейрондық дауысы; "espeak" — ескі робот дауыс.
     speed: 1.0 қалыпты, 1.1 — баяуырақ, 0.9 — жылдамырақ."""
+    if voice in AZURE_VOICES:
+        return azure_tts(text, path, voice, speed)
     if voice == "espeak":
         subprocess.run(["espeak-ng", "-v", "kk", "-s", "135", "-w", path, text], check=True)
         return
