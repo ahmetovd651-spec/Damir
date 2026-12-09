@@ -18,4 +18,4 @@
 python3 tools/make_video.py tools/scenarios/bolshek.json videos/bolshek.mp4
 ```
 
-Қажет: `ffmpeg`, `espeak-ng` (қазақ дауысы `kk`), Python + Pillow + numpy. Сценарийде әр көрініске `title`, `text`, `narration` және қаласаңыз `fraction: [алымы, бөлімі]` береді.
+Қажет: `ffmpeg`, `pip install piper-tts` (қазақша нейрондық дауыс, үлгісі алғаш іске қосқанда өзі жүктеледі), Python + Pillow + numpy. Сценарийде `voice` (raya, f1, f2, f3, iseke, m2 — үлгілерін `videos/dauystar.mp3` ішінен тыңдаңыз) және `speed` (1.0 — қалыпты, үлкені — баяуырақ) береді. Әр көрініске `title`, `text`, `narration` және қаласаңыз `fraction: [алымы, бөлімі]` береді.

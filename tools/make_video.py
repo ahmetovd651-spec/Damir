@@ -5,12 +5,13 @@
     python3 tools/make_video.py tools/scenarios/bolshek.json videos/bolshek.mp4
 
 Не істейді:
-  1. Әр көріністің мәтінін espeak-ng арқылы қазақша дауыстайды (диктор).
+  1. Әр көріністің мәтінін Piper нейрондық дауысымен қазақша дауыстайды (диктор).
   2. Әр көріністі Pillow арқылы анимациямен салады (30 кадр/с, 1280x720).
   3. numpy арқылы жұмсақ фон музыкасын жасайды.
   4. ffmpeg арқылы бейнені, дикторды және музыканы бір MP4 файлға біріктіреді.
 
-Қажет: ffmpeg, espeak-ng, python3 + Pillow + numpy.
+Қажет: ffmpeg, piper-tts (pip install piper-tts), python3 + Pillow + numpy.
+Дауыс үлгісі алғашқы іске қосқанда өзі жүктеледі.
 """
 import json
 import math
@@ -31,8 +32,32 @@ PALETTE = ["#4f8cff", "#ff7a59", "#2ec4b6", "#ffbf3c", "#9b5de5", "#f15bb5"]
 
 
 # ---------- дыбыс ----------
-def tts(text, path, voice="kk", speed=135):
-    subprocess.run(["espeak-ng", "-v", voice, "-s", str(speed), "-w", path, text], check=True)
+VOICE_DIR = os.path.expanduser("~/.cache/piper-voices")
+VOICE_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/kk/kk_KZ/issai/high/"
+VOICE_MODEL = "kk_KZ-issai-high.onnx"
+# Piper "issai-high" үлгісіндегі дауыстар (speaker нөмірі)
+SPEAKERS = {"raya": 3, "iseke": 1, "f1": 4, "f2": 5, "f3": 2, "m2": 0}
+
+
+def piper_model():
+    path = os.path.join(VOICE_DIR, VOICE_MODEL)
+    if not os.path.exists(path):
+        os.makedirs(VOICE_DIR, exist_ok=True)
+        print("Қазақша дауыс үлгісі жүктелуде (~130 МБ)...")
+        for f in (VOICE_MODEL, VOICE_MODEL + ".json"):
+            subprocess.run(["curl", "-sSfL", "-o", os.path.join(VOICE_DIR, f), VOICE_URL + f], check=True)
+    return path
+
+
+def tts(text, path, voice="raya", speed=1.0):
+    """voice: raya/iseke/f1/f2/f3/m2 — Piper нейрондық дауысы; "espeak" — ескі робот дауыс.
+    speed: 1.0 қалыпты, 1.1 — баяуырақ, 0.9 — жылдамырақ."""
+    if voice == "espeak":
+        subprocess.run(["espeak-ng", "-v", "kk", "-s", "135", "-w", path, text], check=True)
+        return
+    subprocess.run(["piper", "-m", piper_model(), "-s", str(SPEAKERS[voice]),
+                    "--length-scale", str(speed), "--sentence-silence", "0.3", "-f", path],
+                   input=text.encode("utf-8"), check=True, stderr=subprocess.DEVNULL)
 
 
 def read_wav(path):
@@ -56,30 +81,57 @@ def write_wav(path, data):
         w.writeframes((data * 32767).astype(np.int16).tobytes())
 
 
+def lowpass(x, cutoff):
+    a = math.exp(-2 * math.pi * cutoff / SR)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i in range(0, len(x), 4096):  # блокпен — жылдам
+        blk = x[i:i + 4096]
+        out = np.empty_like(blk)
+        for j, v in enumerate(blk):
+            acc = (1 - a) * v + a * acc
+            out[j] = acc
+        y[i:i + 4096] = out
+    return y
+
+
 def music_bed(seconds):
-    """Жұмсақ аккордтар: C – Am – F – G, әрқайсысы 2 секунд."""
-    chords = [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]]
+    """Жылы, тыныш фон: C – Am – F – G аккордтары (әрқайсысы 4 с), баяу кіріп-шығатын
+    «пэд» дыбысы мен сирек, жұмсақ фортепиано ноталары."""
+    chords = [[130.8, 196.0, 261.6, 329.6], [110.0, 164.8, 220.0, 261.6],
+              [87.3, 130.8, 174.6, 220.0], [98.0, 146.8, 196.0, 246.9]]
+    step = 4.0
     n = int(seconds * SR)
     t = np.arange(n) / SR
-    out = np.zeros(n, dtype=np.float32)
-    step = 2.0
-    for i in range(int(math.ceil(seconds / step))):
-        a, b = int(i * step * SR), min(n, int((i + 1) * step * SR))
-        tt = t[a:b] - i * step
-        env = np.minimum(1, tt / 0.3) * np.minimum(1, (step - tt) / 0.5)
+    pad = np.zeros(n)
+    notes = np.zeros(n)
+    rng = np.random.default_rng(7)
+    for i in range(int(math.ceil(seconds / step)) + 1):
+        a = int(max(0, (i * step - 1.0)) * SR)
+        b = min(n, int((i * step + step + 1.0) * SR))
+        if a >= n:
+            break
+        tt = t[a:b] - (i * step - 1.0)
+        L = step + 2.0
+        env = np.sin(np.pi * np.clip(tt / L, 0, 1)) ** 2  # баяу кіру/шығу
         for f in chords[i % 4]:
-            out[a:b] += 0.08 * env * (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt))
-        # жеңіл "дың" — арпеджио
-        for k, f in enumerate(chords[i % 4]):
-            s = a + int(k * 0.5 * SR)
-            e = min(b, s + int(0.4 * SR))
-            if s < e:
-                q = t[s:e] - t[s]
-                out[s:e] += 0.06 * np.exp(-q * 6) * np.sin(2 * np.pi * 2 * f * q)
-    fade = int(1.5 * SR)
+            for det in (-0.6, 0.6):  # аздап ауытқыған екі синус — «жылы» дыбыс
+                pad[a:b] += env * np.sin(2 * np.pi * (f + det) * tt + rng.uniform(0, 6))
+        # жұмсақ фортепиано: аккордтың жоғарғы ноталары, баяу
+        for k in range(2):
+            f = chords[i % 4][2 + k] * 2
+            s0 = int((i * step + 0.2 + k * 2.0) * SR)
+            e0 = min(n, s0 + int(2.5 * SR))
+            if s0 < e0:
+                q = t[s0:e0] - t[s0]
+                att = np.minimum(1, q / 0.02)
+                notes[s0:e0] += att * np.exp(-q * 1.8) * (np.sin(2 * np.pi * f * q) + 0.25 * np.sin(4 * np.pi * f * q))
+    pad = lowpass(pad / 8, 900)
+    out = 0.05 * pad + 0.025 * notes
+    fade = int(2.0 * SR)
     out[:fade] *= np.linspace(0, 1, fade)
     out[-fade:] *= np.linspace(1, 0, fade)
-    return out
+    return out.astype(np.float32)
 
 
 # ---------- сурет ----------
@@ -171,8 +223,8 @@ def draw_scene(scene, idx, p, dur):
 def build(scenario_path, out_path):
     with open(scenario_path, encoding="utf-8") as fh:
         sc = json.load(fh)
-    voice = sc.get("voice", "kk")
-    speed = sc.get("speed", 135)
+    voice = sc.get("voice", "raya")
+    speed = sc.get("speed", 1.0)
     scenes = sc["scenes"]
     tmp = tempfile.mkdtemp(prefix="video_")
 
@@ -192,8 +244,8 @@ def build(scenario_path, out_path):
     music = music_bed(total)
     # диктор сөйлегенде музыка тынышталады (ducking)
     env = np.convolve(np.abs(voice_all), np.ones(4410) / 4410, mode="same")
-    duck = 1 - 0.65 * np.clip(env * 20, 0, 1)
-    mix = 0.95 * voice_all / max(1e-6, np.abs(voice_all).max()) + music * duck
+    duck = 1 - 0.5 * np.clip(env * 20, 0, 1)
+    mix = 0.9 * voice_all / max(1e-6, np.abs(voice_all).max()) + music * duck
     audio_path = os.path.join(tmp, "mix.wav")
     write_wav(audio_path, mix / max(1.0, np.abs(mix).max()))
 
