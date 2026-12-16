@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мұғалімге арналған AI · 4 апталық онлайн курс</title>
+<meta name="description" content="4 аптада ҚМЖ, БЖБ, интерактивті ойындар мен сабақ құралдарын AI көмегімен жасауды үйреніңіз. Бағдарламашы болу міндетті емес.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#141a24,#e8ecf2);--mute:light-dark(#5a6372,#9aa3b1);--line:light-dark(#e3e6ec,#262c36);--panel:light-dark(#f3f5f8,#161a21);--brand:#3b2bd1;--bi:light-dark(#3b2bd1,#a99cff);--yel:#ffd43b;--wa:#1f9d55}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PT Sans",system-ui,sans-serif}
+h1,h2,h3,.num,.btn{font-family:Rubik,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+section.alt{background:var(--panel)}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.15;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 28px;max-width:640px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;font-weight:500;font-size:16px;text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--yel);border-color:var(--yel);color:#141a24;font-weight:700}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff;font-weight:700}
+.btn.out{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+/* header */
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px Rubik,sans-serif;color:var(--bi);text-decoration:none}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--brand);color:var(--yel);display:grid;place-items:center;font-style:normal;font-size:16px}
+header nav{margin-left:auto;display:flex;gap:18px;align-items:center}
+header nav a{text-decoration:none;color:var(--mute);font-size:15px}
+header nav .btn{min-height:42px;font-size:15px}
+@media (max-width:760px){header nav a:not(.btn){display:none}}
+/* hero */
+.hero{background:var(--brand);color:#fff;padding:64px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+.tag{display:inline-block;background:rgba(255,255,255,.14);padding:6px 14px;border-radius:999px;font-size:14px;margin-bottom:16px}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--yel)}
+.hero p{font-size:19px;opacity:.9;margin:0 0 28px;max-width:560px}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:32px}
+.facts div{font-size:14px;opacity:.85}
+.facts b{display:block;font:700 26px Rubik,sans-serif;opacity:1;color:var(--yel)}
+.ba{background:#fff;color:#141a24;border-radius:20px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.ba h3{margin:0 0 14px;font-size:17px}
+.ba .line{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e3e6ec;font-size:15px}
+.ba .line:last-child{border-bottom:0}
+.ba s{color:#b42318}
+.ba strong{color:#127a3e;font-family:Rubik,sans-serif}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px}
+section.alt .card{border-color:transparent}
+.card .ic{width:44px;height:44px;border-radius:12px;background:var(--panel);display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+section.alt .card .ic{background:var(--panel)}
+.card h3{font-size:18px;margin:0 0 6px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+/* programme */
+.prog{display:grid;gap:12px}
+.lesson{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start;background:var(--bg);border-radius:18px;padding:18px 20px}
+.lesson .n{width:52px;height:52px;border-radius:14px;background:var(--brand);color:#fff;display:grid;place-items:center;font:700 20px Rubik,sans-serif}
+.lesson .wk{font-size:13px;color:var(--bi);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.lesson h3{margin:2px 0 4px;font-size:19px}
+.lesson p{margin:0;color:var(--mute);font-size:15px}
+.lesson .res{margin-top:8px;font-size:15px}
+.lesson .res b{color:var(--ink)}
+/* author */
+.author{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+@media (max-width:640px){.author{grid-template-columns:1fr}}
+.ava{width:132px;height:132px;border-radius:32px;background:var(--brand);color:var(--yel);display:grid;place-items:center;font:700 52px Rubik,sans-serif}
+.author ul{margin:12px 0 0;padding-left:20px;color:var(--mute)}
+.author li{margin:4px 0}
+/* pricing */
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:stretch}
+.price{border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.price.main{border:2px solid var(--brand);position:relative}
+.price.main::before{content:"Ең көп таңдалатын";position:absolute;top:-13px;left:20px;background:var(--brand);color:#fff;font:500 13px Rubik,sans-serif;padding:3px 12px;border-radius:999px}
+.price h3{margin:0;font-size:19px}
+.price .num{font-size:34px;font-weight:700;line-height:1.1}
+.price .num small{font-size:15px;color:var(--mute);font-weight:500}
+.price .old{color:var(--mute);text-decoration:line-through;font-size:15px}
+.price ul{margin:4px 0 8px;padding:0;list-style:none;flex:1}
+.price li{padding:5px 0 5px 26px;position:relative;font-size:15px}
+.price li::before{content:"✓";position:absolute;left:0;color:var(--wa);font-weight:700}
+.price .btn{width:100%}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font:500 18px Rubik,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--bi);font-size:24px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin:10px 0 0;color:var(--mute)}
+/* cta */
+.cta{background:var(--brand);color:#fff;text-align:center;padding:64px 0}
+.cta h2{color:#fff}
+.cta p{opacity:.85;margin:0 auto 24px;max-width:560px}
+footer{padding:28px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.warn{background:#fff4ce;color:#5c4400;padding:10px 16px;font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<script>
+/* ===== БАПТАУ: осы жерді өзіңізге қарай өзгертіңіз ===== */
+const CONFIG = {
+  author: 'Атыңыз Тегіңіз',          // курс авторы
+  role: 'Математика мұғалімі',
+  whatsapp: '',                      // WhatsApp нөміріңіз, мысалы: '77011234567'
+  telegram: '',                      // Telegram арнаңыз, мысалы: 'https://t.me/arna'
+  start: '12 қаңтар',                // келесі топтың басталу күні
+  seats: 25,                         // топтағы орын саны
+  price: 25000,                      // курстың толық бағасы, ₸
+  earlyPrice: 19000,                 // ерте тіркелу бағасы, ₸ (0 болса көрсетілмейді)
+  earlyUntil: '5 қаңтар',            // ерте тіркелу мерзімі
+  webinar: '28 желтоқсан, 20:00',    // тегін вебинар уақыты
+};
+</script>
+
+<div class="warn" id="warn" hidden>Бет авторына: WhatsApp нөмірі әлі қойылмаған. Файлдың басындағы CONFIG бөлімін толтырыңыз.</div>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#"><i>AI</i>Мұғалімге арналған AI</a>
+    <nav>
+      <a href="#result">Нәтиже</a>
+      <a href="#program">Бағдарлама</a>
+      <a href="#price">Бағасы</a>
+      <a href="#faq">Сұрақтар</a>
+      <a class="btn pri" href="#price">Жазылу</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Онлайн курс · 4 апта · <span data-c="start"></span> басталады</span>
+      <h1>Сабақ құралдарын <em>AI көмегімен</em> өзіңіз жасаңыз</h1>
+      <p>ҚМЖ, БЖБ, тесттер, интерактивті ойындар мен симуляторлар. Бағдарламашы болу міндетті емес: әр сабақтан кейін қолыңызда дайын нәтиже болады.</p>
+      <div class="row">
+        <a class="btn pri" href="#price">Курсқа жазылу</a>
+        <a class="btn out" data-wa="webinar" href="#">Тегін вебинарға тіркелу</a>
+      </div>
+      <div class="facts">
+        <div><b>8</b>тірі сабақ</div>
+        <div><b>8+</b>дайын құрал</div>
+        <div><b data-c="seats"></b>орын</div>
+      </div>
+    </div>
+    <div class="ba" aria-label="Уақыт үнемі">
+      <h3>Курстан кейін қанша уақыт кетеді</h3>
+      <div class="line"><span>ҚМЖ жазу</span><s>2 сағат</s><strong>15 мин</strong></div>
+      <div class="line"><span>БЖБ, 3 нұсқа</span><s>3 сағат</s><strong>20 мин</strong></div>
+      <div class="line"><span>Нәтиже талдауы</span><s>1 сағат</s><strong>10 мин</strong></div>
+      <div class="line"><span>Сабаққа арналған ойын</span><s>мүмкін емес</s><strong>1 сағат</strong></div>
+    </div>
+  </div>
+</div>
+
+<section id="result">
+  <div class="wrap">
+    <h2>Курс соңында сізде не болады</h2>
+    <p class="lead">Теория аз, тәжірибе көп. Әр құралды сабақ үстінде өз пәніңізге арнап жасайсыз.</p>
+    <div class="cards">
+      <div class="card"><div class="ic">📝</div><h3>ҚМЖ үлгілері</h3><p>Оқу мақсаты мен дескрипторлары бар жоспарды 15 минутта жасайсыз.</p></div>
+      <div class="card"><div class="ic">✅</div><h3>БЖБ / ТЖБ</h3><p>Бірнеше нұсқа, балл қою кестесі және жауаптар бірден дайын.</p></div>
+      <div class="card"><div class="ic">📊</div><h3>Нәтиже талдауы</h3><p>Excel кестесінен сынып бойынша қорытынды мен ата-анаға хат шығады.</p></div>
+      <div class="card"><div class="ic">🎮</div><h3>Сабаққа ойын</h3><p>Тақтада немесе телефонда ойналатын интерактивті тест-ойын.</p></div>
+      <div class="card"><div class="ic">🔬</div><h3>Симулятор</h3><p>Пәніңіздің тақырыбын көрнекі түсіндіретін өз веб-бетіңіз.</p></div>
+      <div class="card"><div class="ic">🔗</div><h3>Өз сілтемеңіз</h3><p>Жасағаныңызды интернетке шығарып, оқушыларға сілтеме бересіз.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="program">
+  <div class="wrap">
+    <h2>Бағдарлама</h2>
+    <p class="lead">Аптасына 2 сабақ, әрқайсысы 1,5 сағат. Барлық сабақ жазылып, сізде қалады.</p>
+    <div class="prog" id="prog"></div>
+  </div>
+</section>
+
+<section id="author">
+  <div class="wrap author">
+    <div class="ava" id="ava"></div>
+    <div>
+      <h2 data-c="author"></h2>
+      <p class="lead" style="margin:0"><span data-c="role"></span>. AI құралдарын сабақта күнделікті қолданамын.</p>
+      <ul>
+        <li><a href="index.html"><b>Quzuqai</b></a>: физика, химия, математика, биология пәндеріне арналған 21 интерактивті симулятор. Барлығын Claude Code көмегімен өзім жасадым.</li>
+        <li>Репетиторлық орталыққа арналған CRM жүйесі: оқушылар, қатысу, төлемдер.</li>
+        <li>Курста осы жобаларды қалай жасағанымды қадамдап көрсетемін.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="price">
+  <div class="wrap">
+    <h2>Бағасы</h2>
+    <p class="lead">Алдымен тегін вебинарға келіп, курс сізге керек пе, соны анықтай аласыз.</p>
+    <div class="prices">
+      <div class="price">
+        <h3>Тегін вебинар</h3>
+        <div class="num">0 ₸</div>
+        <ul>
+          <li>1 сағаттық тірі эфир</li>
+          <li>Эфирде ҚМЖ жасап көрсетемін</li>
+          <li>10 пайдалы промпт сыйлыққа</li>
+        </ul>
+        <div class="note" style="color:var(--mute);font-size:14px">Уақыты: <span data-c="webinar"></span></div>
+        <a class="btn" data-wa="webinar" href="#">Тіркелу</a>
+      </div>
+      <div class="price main">
+        <h3>Толық курс</h3>
+        <div id="pmain"></div>
+        <ul>
+          <li>8 тірі сабақ + жазбалар</li>
+          <li>Әр сабақтан кейін үй тапсырмасы мен кері байланыс</li>
+          <li>Telegram-чат: курс біткен соң да сұрақ қоя аласыз</li>
+          <li>30 дайын промпт жинағы</li>
+          <li>Курсқа қатысқаны туралы сертификат</li>
+        </ul>
+        <a class="btn wa" data-wa="course" href="#">WhatsApp арқылы жазылу</a>
+      </div>
+      <div class="price">
+        <h3>Мектепке семинар</h3>
+        <div class="num">Келісім <small>бойынша</small></div>
+        <ul>
+          <li>Мұғалімдер ұжымына 1 немесе 2 күндік семинар</li>
+          <li>Мектепке келіп немесе онлайн өткізіледі</li>
+          <li>Пәндік бірлестіктерге арналған тапсырмалар</li>
+        </ul>
+        <a class="btn" data-wa="school" href="#">Өтінім қалдыру</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap" style="max-width:820px">
+    <h2>Жиі қойылатын сұрақтар</h2>
+    <details><summary>Бағдарламалауды білуім керек пе?</summary><p>Жоқ. Не керек екенін AI-ға қарапайым қазақ тілінде айтасыз, кодты ол жазады. Сіздің міндетіңіз — нәтижені тексеріп, түзетуді сұрау.</p></details>
+    <details><summary>Қай пәннің мұғалімдеріне арналған?</summary><p>Барлық пәннің мұғалімдеріне. Мысалдар әртүрлі пәндерден алынады, ал үй тапсырмасын әркім өз пәніне арнап орындайды.</p></details>
+    <details><summary>Маған не қажет?</summary><p>Ноутбук немесе компьютер және тұрақты интернет. Телефон арқылы сабақты көруге болады, бірақ тапсырманы компьютерде орындаған ыңғайлы.</p></details>
+    <details><summary>AI құралдары ақылы ма?</summary><p>Алғашқы сабақтарды (ҚМЖ, БЖБ, талдау) тегін нұсқамен өтуге болады. Claude Code-пен құрал жасау үшін әдетте ақылы жазылым керек. Қазіргі бағасын 1-сабақта көрсетемін, сосын әркім өзі шешеді.</p></details>
+    <details><summary>Оқушылардың деректерін AI-ға енгізуге бола ма?</summary><p>Жоқ, және курста мұны алғашқы сабақтан бастап үйретеміз. Оқушылардың аты-жөні мен жеке мәліметтері AI-ға жіберілмейді, олардың орнына «1-оқушы» сияқты белгі қолданылады.</p></details>
+    <details><summary>Сабаққа қатыса алмасам ше?</summary><p>Әр сабақтың жазбасы сол күні Telegram-чатқа салынады. Үй тапсырмасын кейін тапсырып, кері байланыс ала аласыз.</p></details>
+    <details><summary>Сертификат беріле ме?</summary><p>Иә, курсқа қатысқаны туралы сертификат беріледі. Бұл аттестацияға есептелетін ресми біліктілік арттыру сертификаты емес.</p></details>
+  </div>
+</section>
+
+<div class="cta">
+  <div class="wrap">
+    <h2>Келесі топ <span data-c="start"></span> басталады</h2>
+    <p>Топтағы орын саны — <span data-c="seats"></span>. Әр тыңдаушының жұмысын жеке қарап шығу үшін топты үлкейтпеймін.</p>
+    <a class="btn pri" data-wa="course" href="#">Орын брондау</a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> <span data-c="author"></span> · Мұғалімге арналған AI</span>
+    <span id="tg"></span>
+  </div>
+</footer>
+
+<script>
+const LESSONS = [
+  [1,'AI-ға кіріспе және сұрауды дұрыс жазу','AI не істей алады, не істей алмайды. Жақсы сұрау құрылымы. Оқушы деректерінің қауіпсіздігі.','Өз пәніңізге арналған ҚМЖ'],
+  [1,'БЖБ, тест және дескриптор','Бір тақырыпқа бірнеше нұсқа, әртүрлі деңгейдегі тапсырмалар, балл қою кестесі.','3 нұсқалы БЖБ және жауаптары'],
+  [2,'Нәтижелерді талдау','Excel кестесін AI-мен талдау: қиын тапсырмаларды, қолдауды қажет ететін оқушыларды анықтау.','Сынып талдауы және ата-анаға хат'],
+  [2,'Claude Code-қа кіріспе','Орнату, алғашқы сұрау, бірінші веб-бетті ашу. Қате шыққанда не істеу керек.','Өз алғашқы веб-бетіңіз'],
+  [3,'Интерактивті сабақ материалы','Тест-ойын, карточка, таймерлі жарыс. Тақтада және телефонда жұмыс істейтін етіп жасау.','Сабаққа арналған ойын'],
+  [3,'Интернетке шығару','GitHub Pages арқылы тегін жариялау. Сілтемені оқушылар мен әріптестерге беру.','Оқушыға беретін сілтеме'],
+  [4,'Өз жобасы','Пәніңізге симулятор, тренажер немесе көмекші құрал. Жеке кеңес беру.','Өз пәніңізге арналған құрал'],
+  [4,'Демо-күн','Әр тыңдаушы жобасын таныстырады. Әрі қарай не істеуге болатыны туралы әңгіме.','Сертификат және портфолио'],
+];
+const money = n => Number(n).toLocaleString('ru-RU').replace(/\s/g,' ') + ' ₸';
+const C = CONFIG;
+const MSG = {
+  webinar: `Сәлеметсіз бе! «Мұғалімге арналған AI» тегін вебинарына (${C.webinar}) тіркелгім келеді.`,
+  course:  `Сәлеметсіз бе! «Мұғалімге арналған AI» курсына (${C.start}) жазылғым келеді.`,
+  school:  'Сәлеметсіз бе! Біздің мектеп мұғалімдеріне «Мұғалімге арналған AI» семинарын өткізу туралы білгім келеді.',
+};
+document.querySelectorAll('[data-c]').forEach(el => el.textContent = C[el.dataset.c]);
+document.querySelectorAll('[data-wa]').forEach(a => {
+  const phone = String(C.whatsapp).replace(/\D/g,'');
+  if(phone.length >= 11){ a.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(MSG[a.dataset.wa]); a.target = '_blank'; a.rel = 'noopener'; }
+  else a.addEventListener('click', e => { e.preventDefault(); alert('WhatsApp нөмірі әлі қойылмаған.'); });
+});
+if(String(C.whatsapp).replace(/\D/g,'').length < 11) document.getElementById('warn').hidden = false;
+document.getElementById('prog').innerHTML = LESSONS.map(([w,t,d,r],i) => `
+  <div class="lesson"><div class="n">${i+1}</div><div>
+    <div class="wk">${w}-апта</div><h3>${t}</h3><p>${d}</p>
+    <div class="res">Нәтиже: <b>${r}</b></div></div></div>`).join('');
+document.getElementById('pmain').innerHTML = C.earlyPrice
+  ? `<div class="old">${money(C.price)}</div><div class="num">${money(C.earlyPrice)}</div><div style="color:var(--mute);font-size:14px">${C.earlyUntil} дейін тіркелгенге</div>`
+  : `<div class="num">${money(C.price)}</div>`;
+document.getElementById('ava').textContent = C.author.split(/\s+/).map(w => w[0] || '').join('').slice(0,2).toUpperCase();
+document.getElementById('yr').textContent = new Date().getFullYear();
+if(C.telegram) document.getElementById('tg').innerHTML = `<a href="${C.telegram}" target="_blank" rel="noopener">Telegram арна</a>`;
+</script>
+</body>
+</html>
