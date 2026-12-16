@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Орталық CRM · репетиторлық орталыққа арналған</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#141a24,#e8ecf2);--mute:light-dark(#5a6372,#9aa3b1);--line:light-dark(#e3e6ec,#262c36);--panel:light-dark(#f3f5f8,#161a21);--brand:#3b2bd1;--bi:light-dark(#3b2bd1,#a99cff);--ok:light-dark(#127a3e,#5fd38d);--okbg:light-dark(#e6f6ec,#15301f);--bad:light-dark(#b42318,#ff8a80);--badbg:light-dark(#fdecea,#3a1d1b);--wa:#1f9d55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "PT Sans",system-ui,sans-serif}
+h1,h2,h3,.num,nav.tabs button{font-family:Rubik,system-ui,sans-serif}
+h2{font-size:20px;margin:24px 0 12px}
+h3{font-size:17px;margin:0 0 12px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0 8px}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--brand);color:#ffd43b;display:grid;place-items:center;font:700 18px Rubik}
+.top h1{font-size:18px;margin:0;line-height:1.1}
+.top small{color:var(--mute);font-size:13px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px}
+nav.tabs button{border:0;background:none;color:var(--mute);font-size:15px;font-weight:500;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{background:var(--brand);color:#fff}
+main{padding-bottom:60px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.spacer{flex:1}
+button,.btn{font:inherit;font-size:15px;border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+button.ghost{background:none}
+button.sm,.btn.sm{padding:4px 10px;font-size:14px}
+button.danger{color:var(--bad)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.tile{background:var(--panel);border-radius:14px;padding:14px 16px}
+.tile span{color:var(--mute);font-size:14px}
+.tile .num{font-size:28px;font-weight:700;margin-top:2px}
+.tile .num.bad{color:var(--bad)}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cards .card p{margin:4px 0;color:var(--mute);font-size:14px}
+.cards .card b{color:var(--ink)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:700;color:var(--mute);font-size:13px;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+td.c,th.c{text-align:center}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.bad{background:var(--badbg);color:var(--bad)}
+.badge.mute{background:var(--panel);color:var(--mute)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .time{font:700 16px Rubik;min-width:52px}
+.list .sub{color:var(--mute);font-size:14px}
+.empty{color:var(--mute);padding:16px 0}
+.att button{min-width:96px}
+.att button.on-p{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.att button.on-a{background:var(--badbg);border-color:var(--bad);color:var(--bad);font-weight:700}
+.mark-p{color:var(--ok);font-weight:700}
+.mark-a{color:var(--bad);font-weight:700}
+dialog{border:0;border-radius:16px;padding:0;width:min(460px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,20,.5)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+dialog label.inline{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--ink)}
+.note{color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">Ә</div>
+      <div><h1 id="cname">Орталық CRM</h1><small>Оқушылар · топтар · қатысу · төлемдер</small></div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+  </div>
+</header>
+<main class="wrap" id="view"></main>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Деректер ---------- */
+const KEY = 'ortalyq-crm-v1';
+const MONTHS = ['Қаңтар','Ақпан','Наурыз','Сәуір','Мамыр','Маусым','Шілде','Тамыз','Қыркүйек','Қазан','Қараша','Желтоқсан'];
+const DAYS = ['Дс','Сс','Ср','Бс','Жм','Сн','Жс']; // 0 = дүйсенбі
+const TABS = [['home','Басты'],['students','Оқушылар'],['groups','Топтар'],['att','Қатысу'],['pay','Төлемдер'],['data','Баптау']];
+const METHODS = ['Kaspi','Қолма-қол','Аударым'];
+
+const blank = () => ({settings:{name:'Менің орталығым', kaspi:''}, groups:[], students:[], attendance:{}, payments:[]});
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.groups)) return Object.assign(blank(), d); }catch(e){}
+  return blank();
+}
+let S = load();
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* ---------- Көмекші функциялар ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2,10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => Math.round(+n || 0).toLocaleString('ru-RU').replace(/\s/g,' ') + ' ₸';
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const TODAY = ymd(new Date());
+const CUR = TODAY.slice(0,7);
+const monthName = m => { const [y,mm] = m.split('-'); return MONTHS[+mm-1]+' '+y; };
+const weekday = d => (d.getDay()+6)%7;
+const dayLabel = s => { const d = new Date(s+'T00:00'); return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+DAYS[weekday(d)]; };
+const group = id => S.groups.find(g => g.id === id);
+const student = id => S.students.find(s => s.id === id);
+const inGroup = gid => S.students.filter(s => s.groupId === gid && s.active !== false).sort(byName);
+const byName = (a,b) => a.name.localeCompare(b.name,'kk');
+const activeIn = (s,m) => s.active !== false && (!s.start || s.start.slice(0,7) <= m);
+const priceOf = s => { const g = group(s.groupId); return g ? Math.max(0,(+g.price||0)-(+s.discount||0)) : 0; };
+const paidFor = (sid,m) => S.payments.filter(p => p.studentId===sid && p.month===m).reduce((a,p) => a+(+p.amount||0), 0);
+const debtFor = (s,m) => activeIn(s,m) ? Math.max(0, priceOf(s)-paidFor(s.id,m)) : 0;
+const debtors = m => S.students.filter(s => debtFor(s,m) > 0).sort(byName);
+
+function waLink(phone, text){
+  let d = String(phone||'').replace(/\D/g,'');
+  if(d.length===11 && d[0]==='8') d = '7'+d.slice(1);
+  if(d.length===10) d = '7'+d;
+  return d.length===11 ? 'https://wa.me/'+d+'?text='+encodeURIComponent(text) : null;
+}
+function remindText(s, m){
+  return `Сәлеметсіз бе! «${S.settings.name}» орталығынан жазып отырмыз. ${s.name} үшін ${monthName(m).toLowerCase()} айының төлемі: ${money(debtFor(s,m))}.`
+    + (S.settings.kaspi ? ` Kaspi: ${S.settings.kaspi}.` : '') + ' Рақмет!';
+}
+function waBtn(s, m){
+  const link = waLink(s.parent || s.phone, remindText(s,m));
+  return link ? `<a class="btn sm wa" href="${link}" target="_blank" rel="noopener">WhatsApp</a>` : '';
+}
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 1800); }
+const groupOpts = (withNone=true) => (withNone ? [['','— топсыз —']] : []).concat(S.groups.map(g => [g.id, g.name]));
+const daysText = g => (g.days||[]).map(i => DAYS[i]).join(', ') || '—';
+
+/* ---------- Күй ---------- */
+const ui = {tab: location.hash.slice(1) || 'home', q:'', gf:'', attG:'', attD:TODAY, payM:CUR};
+if(!TABS.some(t => t[0]===ui.tab)) ui.tab = 'home';
+
+function go(tab){ ui.tab = tab; history.replaceState(null,'','#'+tab); render(); window.scrollTo(0,0); }
+
+function render(){
+  $('#cname').textContent = S.settings.name || 'Орталық CRM';
+  document.title = (S.settings.name || 'Орталық') + ' · CRM';
+  $('#tabs').innerHTML = TABS.map(([k,l]) => `<button role="tab" aria-selected="${ui.tab===k}" onclick="go('${k}')">${l}</button>`).join('');
+  $('#view').innerHTML = VIEWS[ui.tab]();
+  if(ui.tab==='students') renderStudentRows();
+}
+
+/* ---------- Басты бет ---------- */
+function viewHome(){
+  if(!S.groups.length && !S.students.length) return `
+    <div class="card" style="margin-top:24px">
+      <h3>Қош келдіңіз!</h3>
+      <p>Бастау үшін топ, кейін оқушы қосыңыз. Немесе қалай жұмыс істейтінін көру үшін демо деректерді жүктеңіз.</p>
+      <div class="row"><button class="pri" onclick="loadDemo()">Демо деректерді жүктеу</button><button onclick="go('groups')">Топ қосу</button></div>
+    </div>`;
+  const act = S.students.filter(s => s.active !== false);
+  const revenue = S.payments.filter(p => p.month===CUR).reduce((a,p) => a+(+p.amount||0), 0);
+  const plan = act.filter(s => activeIn(s,CUR)).reduce((a,s) => a+priceOf(s), 0);
+  const deb = debtors(CUR);
+  const debtSum = deb.reduce((a,s) => a+debtFor(s,CUR), 0);
+  const wdToday = weekday(new Date());
+  const today = S.groups.filter(g => (g.days||[]).includes(wdToday)).sort((a,b) => (a.time||'').localeCompare(b.time||''));
+  return `
+  <div class="tiles">
+    <div class="tile"><span>Белсенді оқушылар</span><div class="num">${act.length}</div></div>
+    <div class="tile"><span>Топтар</span><div class="num">${S.groups.length}</div></div>
+    <div class="tile"><span>${monthName(CUR)}: түскені</span><div class="num">${money(revenue)}</div><span>жоспар: ${money(plan)}</span></div>
+    <div class="tile"><span>Қарыз (${deb.length} оқушы)</span><div class="num ${debtSum?'bad':''}">${money(debtSum)}</div></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>Бүгінгі сабақтар · ${dayLabel(TODAY)}</h3>
+      ${today.length ? `<ul class="list">${today.map(g => {
+        const marked = Object.keys(S.attendance[g.id+'|'+TODAY] || {}).length;
+        return `<li><span class="time">${esc(g.time||'—')}</span>
+          <div class="spacer"><b>${esc(g.name)}</b><div class="sub">${esc(g.teacher||'')} · ${inGroup(g.id).length} оқушы</div></div>
+          ${marked ? '<span class="badge ok">белгіленді</span>' : `<button class="sm" onclick="openAtt('${g.id}','${TODAY}')">Қатысу</button>`}</li>`;
+      }).join('')}</ul>` : '<p class="empty">Бүгін сабақ жоқ.</p>'}
+    </div>
+    <div class="card">
+      <h3>Қарызы барлар · ${monthName(CUR)}</h3>
+      ${deb.length ? `<ul class="list">${deb.slice(0,8).map(s => `<li>
+          <div class="spacer"><b>${esc(s.name)}</b><div class="sub">${esc(group(s.groupId)?.name||'')}</div></div>
+          <span class="badge bad">${money(debtFor(s,CUR))}</span>${waBtn(s,CUR)}</li>`).join('')}</ul>
+        ${deb.length>8 ? `<p><button class="sm" onclick="go('pay')">Барлығы (${deb.length})</button></p>` : ''}` : '<p class="empty">Барлығы төлеген. 🎉</p>'}
+    </div>
+  </div>`;
+}
+
+/* ---------- Оқушылар ---------- */
+function viewStudents(){
+  return `
+  <h2>Оқушылар</h2>
+  <div class="row" style="margin-bottom:12px">
+    <input type="search" placeholder="Аты немесе телефон бойынша іздеу" value="${esc(ui.q)}" oninput="ui.q=this.value;renderStudentRows()" style="flex:1;min-width:200px">
+    <select onchange="ui.gf=this.value;renderStudentRows()">
+      <option value="">Барлық топтар</option>
+      ${S.groups.map(g => `<option value="${g.id}" ${ui.gf===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}
+    </select>
+    <button class="pri" onclick="editStudent()">+ Оқушы қосу</button>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Аты-жөні</th><th>Топ</th><th>Телефон</th><th>Ата-анасы</th><th class="r">Айлық</th><th>${MONTHS[+CUR.slice(5)-1]}</th><th></th></tr></thead>
+    <tbody id="srows"></tbody>
+  </table></div>`;
+}
+function renderStudentRows(){
+  const q = ui.q.trim().toLowerCase();
+  const list = S.students.filter(s => (!ui.gf || s.groupId===ui.gf) &&
+    (!q || (s.name+' '+(s.phone||'')+' '+(s.parent||'')).toLowerCase().includes(q))).sort(byName);
+  $('#srows').innerHTML = list.length ? list.map(s => {
+    const d = debtFor(s,CUR);
+    const st = s.active===false ? '<span class="badge mute">кеткен</span>'
+      : !activeIn(s,CUR) ? '<span class="badge mute">—</span>'
+      : d ? `<span class="badge bad">қарыз ${money(d)}</span>` : '<span class="badge ok">төленді</span>';
+    return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(group(s.groupId)?.name||'—')}</td>
+      <td>${esc(s.phone||'')}</td><td>${esc(s.parent||'')}</td><td class="r">${money(priceOf(s))}</td><td>${st}</td>
+      <td class="r"><button class="sm" onclick="editStudent('${s.id}')">Өзгерту</button> <button class="sm danger" onclick="delStudent('${s.id}')">Жою</button></td></tr>`;
+  }).join('') : `<tr><td colspan="7" class="empty">Оқушы табылмады.</td></tr>`;
+}
+function editStudent(id){
+  const s = id ? student(id) : {active:true, start:TODAY, groupId: ui.gf || S.groups[0]?.id || ''};
+  openForm(id ? 'Оқушыны өзгерту' : 'Жаңа оқушы', [
+    {k:'name', label:'Аты-жөні', req:true},
+    {k:'groupId', label:'Топ', type:'select', options:groupOpts()},
+    {k:'phone', label:'Оқушының телефоны', type:'tel', ph:'8 7xx xxx xx xx'},
+    {k:'parent', label:'Ата-анасының телефоны (WhatsApp)', type:'tel', ph:'8 7xx xxx xx xx'},
+    {k:'discount', label:'Жеңілдік, ₸ (айына)', type:'number'},
+    {k:'start', label:'Оқи бастаған күні', type:'date'},
+    {k:'note', label:'Ескертпе'},
+    {k:'active', label:'Белсенді (оқып жүр)', type:'check'},
+  ], s, v => {
+    if(id) Object.assign(s, v); else S.students.push({id:uid(), ...v});
+    toast('Сақталды');
+  });
+}
+function delStudent(id){
+  const s = student(id);
+  if(!confirm(`${s.name} жойылсын ба? Оның төлемдері де өшеді.`)) return;
+  S.students = S.students.filter(x => x.id!==id);
+  S.payments = S.payments.filter(p => p.studentId!==id);
+  save(); render(); toast('Жойылды');
+}
+
+/* ---------- Топтар ---------- */
+function viewGroups(){
+  return `
+  <div class="row"><h2>Топтар</h2><span class="spacer"></span><button class="pri" onclick="editGroup()">+ Топ қосу</button></div>
+  ${S.groups.length ? `<div class="cards">${S.groups.map(g => `
+    <div class="card">
+      <h3>${esc(g.name)}</h3>
+      <p>Пән: <b>${esc(g.subject||'—')}</b></p>
+      <p>Мұғалім: <b>${esc(g.teacher||'—')}</b></p>
+      <p>Кесте: <b>${daysText(g)}</b>${g.time ? ' · <b>'+esc(g.time)+'</b>' : ''}</p>
+      <p>Бағасы: <b>${money(g.price)}</b> / ай</p>
+      <p>Оқушылар: <b>${inGroup(g.id).length}</b></p>
+      <div class="row" style="margin-top:10px">
+        <button class="sm" onclick="ui.gf='${g.id}';go('students')">Оқушылар</button>
+        <button class="sm" onclick="editGroup('${g.id}')">Өзгерту</button>
+        <button class="sm danger" onclick="delGroup('${g.id}')">Жою</button>
+      </div>
+    </div>`).join('')}</div>` : '<p class="empty">Әзірге топ жоқ. Мысалы: «ҰБТ математика · кешкі топ».</p>'}`;
+}
+function editGroup(id){
+  const g = id ? group(id) : {days:[0,2,4], time:'15:00'};
+  openForm(id ? 'Топты өзгерту' : 'Жаңа топ', [
+    {k:'name', label:'Топ атауы', req:true, ph:'ҰБТ математика · 11 сынып'},
+    {k:'subject', label:'Пән', ph:'Математика'},
+    {k:'teacher', label:'Мұғалім'},
+    {k:'days', label:'Сабақ күндері', type:'days'},
+    {k:'time', label:'Уақыты', type:'time'},
+    {k:'price', label:'Айлық бағасы, ₸', type:'number', req:true},
+  ], g, v => {
+    if(id) Object.assign(g, v); else S.groups.push({id:uid(), ...v});
+    toast('Сақталды');
+  });
+}
+function delGroup(id){
+  const g = group(id), n = S.students.filter(s => s.groupId===id).length;
+  if(!confirm(`«${g.name}» тобы жойылсын ба?` + (n ? ` Ондағы ${n} оқушы топсыз қалады.` : ''))) return;
+  S.groups = S.groups.filter(x => x.id!==id);
+  S.students.forEach(s => { if(s.groupId===id) s.groupId=''; });
+  save(); render(); toast('Жойылды');
+}
+
+/* ---------- Қатысу ---------- */
+function openAtt(gid, date){ ui.attG = gid; ui.attD = date; go('att'); }
+function viewAtt(){
+  if(!S.groups.length) return '<h2>Қатысу</h2><p class="empty">Алдымен топ қосыңыз.</p>';
+  if(!group(ui.attG)) ui.attG = S.groups[0].id;
+  const g = group(ui.attG), key = g.id+'|'+ui.attD, rec = S.attendance[key] || {};
+  const studs = inGroup(g.id);
+  const isLessonDay = (g.days||[]).includes(weekday(new Date(ui.attD+'T00:00')));
+  const m = ui.attD.slice(0,7);
+  const dates = Object.keys(S.attendance).filter(k => k.startsWith(g.id+'|'+m)).map(k => k.split('|')[1]).sort();
+  return `
+  <h2>Қатысу</h2>
+  <div class="row" style="margin-bottom:12px">
+    <select onchange="ui.attG=this.value;render()">${S.groups.map(x => `<option value="${x.id}" ${x.id===g.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+    <input type="date" value="${ui.attD}" onchange="ui.attD=this.value||TODAY;render()">
+    ${isLessonDay ? '' : '<span class="note">Бұл күн топтың кестесінде жоқ.</span>'}
+    <span class="spacer"></span>
+    ${studs.length ? `<button onclick="allPresent()">Барлығы келді</button>` : ''}
+  </div>
+  <div class="card">
+    ${studs.length ? `<ul class="list att">${studs.map(s => `<li>
+      <b class="spacer">${esc(s.name)}</b>
+      <button class="${rec[s.id]==='p'?'on-p':''}" onclick="setAtt('${s.id}','p')">✓ Келді</button>
+      <button class="${rec[s.id]==='a'?'on-a':''}" onclick="setAtt('${s.id}','a')">✗ Келмеді</button>
+    </li>`).join('')}</ul>` : '<p class="empty">Бұл топта оқушы жоқ.</p>'}
+  </div>
+  <h2>${monthName(m)} · жиынтық</h2>
+  ${dates.length && studs.length ? `<div class="tw"><table>
+    <thead><tr><th>Оқушы</th>${dates.map(d => `<th class="c">${dayLabel(d)}</th>`).join('')}<th class="r">Қатысу</th></tr></thead>
+    <tbody>${studs.map(s => {
+      const marks = dates.map(d => (S.attendance[g.id+'|'+d]||{})[s.id]);
+      const p = marks.filter(x => x==='p').length, tot = marks.filter(Boolean).length;
+      return `<tr><td>${esc(s.name)}</td>${marks.map(x => `<td class="c">${x==='p'?'<span class="mark-p">✓</span>':x==='a'?'<span class="mark-a">✗</span>':''}</td>`).join('')}
+        <td class="r">${tot ? Math.round(p/tot*100)+'%' : '—'}</td></tr>`;
+    }).join('')}</tbody></table></div>` : '<p class="empty">Бұл айда әлі қатысу белгіленбеген.</p>'}`;
+}
+function setAtt(sid, v){
+  const key = ui.attG+'|'+ui.attD;
+  const rec = S.attendance[key] = S.attendance[key] || {};
+  if(rec[sid]===v) delete rec[sid]; else rec[sid] = v;
+  if(!Object.keys(rec).length) delete S.attendance[key];
+  save(); render();
+}
+function allPresent(){
+  const key = ui.attG+'|'+ui.attD, rec = S.attendance[key] = S.attendance[key] || {};
+  inGroup(ui.attG).forEach(s => rec[s.id] = 'p');
+  save(); render(); toast('Барлығы белгіленді');
+}
+
+/* ---------- Төлемдер ---------- */
+function viewPay(){
+  const m = ui.payM;
+  const studs = S.students.filter(s => activeIn(s,m) && priceOf(s) > 0).sort(byName);
+  const hist = S.payments.filter(p => p.month===m).sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  const total = hist.reduce((a,p) => a+(+p.amount||0), 0);
+  const debt = studs.reduce((a,s) => a+debtFor(s,m), 0);
+  return `
+  <h2>Төлемдер</h2>
+  <div class="row" style="margin-bottom:12px">
+    <input type="month" value="${m}" onchange="ui.payM=this.value||CUR;render()">
+    <span class="badge ok">түскені: ${money(total)}</span>
+    <span class="badge ${debt?'bad':'ok'}">қарыз: ${money(debt)}</span>
+    <span class="spacer"></span>
+    <button class="pri" onclick="addPayment()">+ Төлем қабылдау</button>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Оқушы</th><th>Топ</th><th class="r">Бағасы</th><th class="r">Төледі</th><th class="r">Қарыз</th><th></th></tr></thead>
+    <tbody>${studs.length ? studs.map(s => { const d = debtFor(s,m); return `<tr>
+      <td><b>${esc(s.name)}</b></td><td>${esc(group(s.groupId)?.name||'')}</td>
+      <td class="r">${money(priceOf(s))}</td><td class="r">${money(paidFor(s.id,m))}</td>
+      <td class="r">${d ? `<span class="badge bad">${money(d)}</span>` : '<span class="badge ok">0</span>'}</td>
+      <td class="r">${d ? `<button class="sm" onclick="addPayment('${s.id}')">Қабылдау</button> ${waBtn(s,m)}` : ''}</td></tr>`; }).join('')
+      : '<tr><td colspan="6" class="empty">Бұл айға оқушы жоқ.</td></tr>'}</tbody>
+  </table></div>
+  <h2>${monthName(m)} · төлемдер тарихы</h2>
+  ${hist.length ? `<div class="tw"><table>
+    <thead><tr><th>Күні</th><th>Оқушы</th><th class="r">Сома</th><th>Тәсілі</th><th>Ескертпе</th><th></th></tr></thead>
+    <tbody>${hist.map(p => `<tr><td>${esc(p.date)}</td><td>${esc(student(p.studentId)?.name||'—')}</td>
+      <td class="r"><b>${money(p.amount)}</b></td><td>${esc(p.method)}</td><td>${esc(p.note||'')}</td>
+      <td class="r"><button class="sm danger" onclick="delPayment('${p.id}')">Жою</button></td></tr>`).join('')}</tbody>
+  </table></div>` : '<p class="empty">Төлем жоқ.</p>'}`;
+}
+function addPayment(sid){
+  const m = ui.tab==='pay' ? ui.payM : CUR;
+  const s = sid ? student(sid) : null;
+  const studs = S.students.filter(x => x.active !== false).sort(byName);
+  if(!studs.length){ alert('Алдымен оқушы қосыңыз.'); return; }
+  openForm('Төлем қабылдау', [
+    {k:'studentId', label:'Оқушы', type:'select', options:studs.map(x => [x.id, x.name + (group(x.groupId) ? ' · '+group(x.groupId).name : '')])},
+    {k:'amount', label:'Сома, ₸', type:'number', req:true},
+    {k:'month', label:'Қай ай үшін', type:'month', req:true},
+    {k:'date', label:'Төлеген күні', type:'date', req:true},
+    {k:'method', label:'Тәсілі', type:'select', options:METHODS.map(x => [x,x])},
+    {k:'note', label:'Ескертпе'},
+  ], {studentId: sid || studs[0].id, amount: s ? debtFor(s,m) || '' : '', month:m, date:TODAY, method:'Kaspi'}, v => {
+    v.amount = +v.amount;
+    S.payments.push({id:uid(), ...v});
+    toast('Төлем сақталды');
+  });
+}
+function delPayment(id){
+  if(!confirm('Бұл төлем жойылсын ба?')) return;
+  S.payments = S.payments.filter(p => p.id!==id); save(); render();
+}
+
+/* ---------- Баптау және деректер ---------- */
+function viewData(){
+  return `
+  <h2>Баптау</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Орталық</h3>
+      <div style="display:grid;gap:10px">
+        <label class="note">Орталық атауы<br><input id="setName" value="${esc(S.settings.name)}" style="width:100%"></label>
+        <label class="note">Kaspi нөмірі (ата-анаға хабарламаға қосылады)<br><input id="setKaspi" value="${esc(S.settings.kaspi)}" placeholder="+7 7xx xxx xx xx" style="width:100%"></label>
+        <div><button class="pri" onclick="saveSettings()">Сақтау</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Деректер</h3>
+      <p class="note">Деректер осы браузерде ғана сақталады. Апта сайын резервтік көшірме жасап қойыңыз.</p>
+      <div class="row">
+        <button onclick="exportJSON()">Резервтік көшірме (JSON)</button>
+        <button onclick="$('#imp').click()">Көшірмеден қалпына келтіру</button>
+        <input type="file" id="imp" accept=".json,application/json" hidden onchange="importJSON(this.files[0])">
+        <button onclick="exportCSV()">Төлемдер → Excel (CSV)</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button onclick="loadDemo()">Демо деректер</button>
+        <button class="danger" onclick="wipe()">Барлығын өшіру</button>
+      </div>
+    </div>
+  </div>`;
+}
+function saveSettings(){ S.settings.name = $('#setName').value.trim() || 'Менің орталығым'; S.settings.kaspi = $('#setKaspi').value.trim(); save(); render(); toast('Сақталды'); }
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportJSON(){ download(`crm-koshirme-${TODAY}.json`, JSON.stringify(S,null,2), 'application/json'); }
+function importJSON(file){
+  if(!file) return;
+  file.text().then(t => {
+    const d = JSON.parse(t);
+    if(!Array.isArray(d.groups) || !Array.isArray(d.students)) throw new Error('format');
+    if(!confirm('Қазіргі деректер көшірмедегімен ауыстырылады. Жалғастырамыз ба?')) return;
+    S = Object.assign(blank(), d); save(); render(); toast('Қалпына келтірілді');
+  }).catch(() => alert('Файлды оқу мүмкін болмады.'));
+}
+function exportCSV(){
+  const q = v => '"'+String(v ?? '').replace(/"/g,'""')+'"';
+  const rows = [['Күні','Оқушы','Топ','Ай','Сома','Тәсілі','Ескертпе']].concat(
+    S.payments.slice().sort((a,b) => (a.date||'').localeCompare(b.date||'')).map(p => {
+      const s = student(p.studentId);
+      return [p.date, s?.name, group(s?.groupId)?.name, p.month, p.amount, p.method, p.note];
+    }));
+  download(`tolemder-${TODAY}.csv`, '\ufeff'+rows.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv');
+}
+function wipe(){ if(confirm('Барлық деректер өшеді. Сенімдісіз бе?')){ S = blank(); save(); go('home'); } }
+
+function loadDemo(){
+  if((S.students.length || S.groups.length) && !confirm('Қазіргі деректер демо деректермен ауыстырылады. Жалғастырамыз ба?')) return;
+  S = blank(); S.settings = {name:'Білім Плюс', kaspi:'+7 700 000 00 00'};
+  const G = [
+    {id:uid(), name:'ҰБТ математика · 11 сынып', subject:'Математика', teacher:'Әсел Нұрланқызы', days:[0,2,4], time:'15:00', price:25000},
+    {id:uid(), name:'НЗМ-ге дайындық · 6 сынып', subject:'Математика, логика', teacher:'Дамир Ахметов', days:[1,3], time:'16:30', price:30000},
+    {id:uid(), name:'Мат. сауаттылық · 9 сынып', subject:'Математика', teacher:'Әсел Нұрланқызы', days:[1,3,5], time:'14:00', price:20000},
+  ];
+  S.groups = G;
+  const names = [['Айсұлу Серікқызы',0],['Нұрсұлтан Ерланұлы',0],['Дана Қайратқызы',0],['Алихан Бекұлы',0],['Мадина Асқарқызы',0],
+                 ['Әли Тимурұлы',1],['Томирис Данияровна',1],['Ерасыл Маратұлы',1],['Аружан Болатқызы',1],
+                 ['Іңкәр Жандосқызы',2],['Бекзат Нұржанұлы',2],['Сымбат Ержанқызы',2]];
+  S.students = names.map(([n,gi],i) => ({id:uid(), name:n, groupId:G[gi].id, phone:'8 701 000 '+pad(i+1)+' '+pad(i+11), parent:'8 702 000 '+pad(i+1)+' '+pad(i+31), discount: i===3 ? 5000 : 0, start:'2026-09-01', active:true, note:''}));
+  const prev = (() => { const d = new Date(CUR+'-01T00:00'); d.setMonth(d.getMonth()-1); return ymd(d).slice(0,7); })();
+  S.students.forEach((s,i) => {
+    S.payments.push({id:uid(), studentId:s.id, amount:priceOf(s), month:prev, date:prev+'-0'+(1+i%7), method: i%3 ? 'Kaspi' : 'Қолма-қол', note:''});
+    if(i%4 !== 1) S.payments.push({id:uid(), studentId:s.id, amount: i%5===2 ? Math.round(priceOf(s)/2) : priceOf(s), month:CUR, date:CUR+'-0'+(1+i%5), method:'Kaspi', note: i%5===2 ? 'жартысы' : ''});
+  });
+  // соңғы 3 аптадағы қатысу
+  for(let k=21; k>=1; k--){
+    const d = new Date(); d.setDate(d.getDate()-k);
+    G.forEach(g => {
+      if(!(g.days||[]).includes(weekday(d))) return;
+      const rec = {};
+      S.students.filter(s => s.groupId===g.id).forEach((s,i) => rec[s.id] = (k+i)%6===0 ? 'a' : 'p');
+      S.attendance[g.id+'|'+ymd(d)] = rec;
+    });
+  }
+  save(); go('home'); toast('Демо деректер жүктелді');
+}
+
+/* ---------- Форма терезесі ---------- */
+function field(f, v){
+  const ph = f.ph ? ` placeholder="${esc(f.ph)}"` : '', req = f.req ? ' required' : '';
+  if(f.type==='select') return `<label>${f.label}<select name="${f.k}">${f.options.map(([val,l]) => `<option value="${esc(val)}" ${String(v??'')===String(val)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+  if(f.type==='days') return `<label>${f.label}<div class="days">${DAYS.map((d,i) => `<label><input type="checkbox" name="${f.k}" value="${i}" ${(v||[]).includes(i)?'checked':''}>${d}</label>`).join('')}</div></label>`;
+  if(f.type==='check') return `<label class="inline"><input type="checkbox" name="${f.k}" ${v!==false?'checked':''}> ${f.label}</label>`;
+  return `<label>${f.label}<input name="${f.k}" type="${f.type||'text'}" value="${esc(v??'')}"${ph}${req}${f.type==='number'?' min="0" step="1"':''}></label>`;
+}
+function openForm(title, fields, vals, onSave){
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3>${fields.map(f => field(f, vals[f.k])).join('')}
+    <div class="row end"><button value="cancel" formnovalidate class="ghost">Болдырмау</button><button value="ok" class="pri">Сақтау</button></div></form>`;
+  const form = dlg.querySelector('form');
+  form.onsubmit = e => {
+    if(e.submitter && e.submitter.value==='cancel') return;
+    const out = {};
+    fields.forEach(f => {
+      if(f.type==='days') out[f.k] = [...form.querySelectorAll(`[name="${f.k}"]:checked`)].map(x => +x.value);
+      else if(f.type==='check') out[f.k] = form.elements[f.k].checked;
+      else if(f.type==='number') out[f.k] = +form.elements[f.k].value || 0;
+      else out[f.k] = form.elements[f.k].value.trim();
+    });
+    onSave(out); save(); render();
+  };
+  dlg.showModal();
+  form.querySelector('input,select')?.focus();
+}
+
+const VIEWS = {home:viewHome, students:viewStudents, groups:viewGroups, att:viewAtt, pay:viewPay, data:viewData};
+render();
+</script>
+</body>
+</html>
