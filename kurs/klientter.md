@@ -12,7 +12,7 @@
 |---|---|---|
 | Мұғалімдердің шамамен **жартысы** сабаққа дайындалғанда AI қолданады (7 223 педагог, 20 өңір) | Топтың жартысы «мүлде білмейді» емес, «біраз біледі» | [Казправда](https://kazpravda.kz/n/uchitelya-gotovy-k-peremenam/) |
 | AI-мен жұмыс — біліктілік арттырудың **ең сұранысқа ие бағыты** (41%+) | Сұраныс бар, оқығысы келеді | [Казправда](https://kazpravda.kz/n/uchitelya-gotovy-k-peremenam/) |
-| Ең көп қолданылатыны: **ChatGPT (50%)**, **Gemini (37%)** | Курс ChatGPT-ден басталуы керек, Claude — қосымша | [Ұлттық орталық есебі](https://taldau.edu.kz/storage/app/media/%D0%98%D0%98%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%BA%D0%B0/%D0%90%D0%97%20%D0%BF%D0%BE%20%D0%98%D0%98_%D0%A2%D0%B0%D0%BB%D0%B4%D0%B0%D1%83.pdf) |
+| Ең көп қолданылатыны: **ChatGPT (50%)**, **Gemini (37%)** | Курс ChatGPT-ден басталуы керек, қалғандары — балама | [Ұлттық орталық есебі](https://taldau.edu.kz/storage/app/media/%D0%98%D0%98%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%BA%D0%B0/%D0%90%D0%97%20%D0%BF%D0%BE%20%D0%98%D0%98_%D0%A2%D0%B0%D0%BB%D0%B4%D0%B0%D1%83.pdf) |
 | 2026 жылы 165–200 мың мұғалімге **ChatGPT Edu бір жылға тегін** берілді (сандар әр басылымда әртүрлі) | ⚠️ «AI-ға қол жеткізу» енді мәселе емес. Біз «қалай **жақсы** қолдану» керек екенін сатамыз | [Digital Business](https://digitalbusiness.kz/2026-04-15/kazahstan-obognal-polmira-zdes-uchitelya-pervimi-poluchat-chatgpt-edu-ot-openai/), [Informburo](https://informburo.kz/novosti/ii-assistenty-i-pomoshh-v-ocenke-rabot-200-tysiac-pedagogov-polucat-dostup-k-chatgpt-edu-v-kazaxstane) |
 | Мұғалімнің орташа жасы — **41**; апталық жүктеме 50 сағаттан **36 сағатқа** түсті (TALIS 2024) | 26–40 жас — жас әрі белсенді топ. Қағаз жұмысы азайып жатыр, бірақ әлі бар | [Informburo](https://informburo.kz/novosti/kazaxstan-postavil-rekord-oesr-po-snizeniiu-nagruzki-na-ucitelei) |
 
@@ -93,5 +93,5 @@
 |---|---|
 | Көпшілігі «Бастаушы» (60%+) | А модулін ұзартамыз, Б модулін бөлек сатамыз |
 | Көпшілігі ChatGPT Edu-ді қолданбайды | 1-сабақ: «ChatGPT Edu-ге кіру және бірінші ҚМЖ» |
-| Негізгі құрылғы — телефон | Барлық практика телефонда орындалатын болады, Claude Code — тек Б модулінде |
+| Негізгі құрылғы — телефон | Барлық практика телефонда орындалатын болады, Codex пен Claude Code — тек Б модулінде |
 | Төлеуге дайын сома 10 мыңнан аз | А модулі 7–9 мың ₸, үлкен курс орнына жазылым |
