@@ -6,7 +6,7 @@
 - `sim.html?id=...` — жеке симулятор беті
 - `crm.html` — репетиторлық орталыққа арналған CRM (оқушылар, топтар, қатысу, төлемдер, WhatsApp еске салу)
 - `kurs.html` — «Мұғалімге арналған AI» курсының жарнамалық беті (баптауы файлдың басындағы CONFIG-те)
-- `kurs/` — курстың клиенттерін зерттеу (`klientter.md`), сабақ жүйесі (`sabak-juiesi.md`), деңгей анықтау тесті (`diagnostika.html`)
+- `kurs/` — курстың клиенттерін зерттеу (`klientter.md`), сабақ жүйесі (`sabak-juiesi.md`), деңгей анықтау тесті (`diagnostika.html`), оқытушыға арналған нұсқаулық (`oqytushy-nusqaulyq.md`, PDF)
 - `assets/sims.js` — барлық симуляторлар
 - `assets/data.js` — пәндер мен симуляторлар тізімі
 - `assets/firebase-config.js` — Google арқылы кіру баптауы (Firebase)
