@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI деңгейіңізді анықтаңыз · Мұғалімге арналған AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#141a24,#e8ecf2);--mute:light-dark(#5a6372,#9aa3b1);--line:light-dark(#e3e6ec,#262c36);--panel:light-dark(#f3f5f8,#161a21);--brand:#3b2bd1;--bi:light-dark(#3b2bd1,#a99cff);--yel:#ffd43b;--wa:#1f9d55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "PT Sans",system-ui,sans-serif}
+h1,h2,h3,.btn,.lvl{font-family:Rubik,system-ui,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+header{background:var(--brand);color:#fff;padding:36px 0 30px}
+header h1{margin:0 0 8px;font-size:clamp(26px,6vw,34px);line-height:1.15}
+header p{margin:0;opacity:.88}
+.bar{height:6px;background:var(--panel);border-radius:9px;margin:22px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .25s}
+.step{color:var(--mute);font-size:14px}
+.q{margin:18px 0 8px}
+.q h2{font-size:21px;line-height:1.3;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;min-height:54px}
+.opt:hover{border-color:var(--bi)}
+.opt[aria-pressed=true]{border-color:var(--brand);background:light-dark(#eeebff,#211c48)}
+.nav{display:flex;gap:10px;justify-content:space-between;margin:22px 0 40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;font-weight:500;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff;font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.res{margin:26px 0 40px}
+.lvl{display:inline-block;font-size:30px;font-weight:700;padding:6px 18px;border-radius:14px;color:#141a24}
+.card{background:var(--panel);border-radius:18px;padding:20px;margin-top:16px}
+.card h3{margin:0 0 8px;font-size:19px}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin:4px 0}
+.note{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+</style>
+</head>
+<body>
+<script>
+/* ===== БАПТАУ ===== */
+const CONFIG = {
+  whatsapp: '',              // WhatsApp нөміріңіз, мысалы '77011234567'
+  courseUrl: '../kurs.html', // курс беті
+};
+</script>
+<header><div class="wrap">
+  <h1>AI деңгейіңіз қандай?</h1>
+  <p>10 сұрақ, 3 минут. Нәтижесінде сізге қай модуль сай келетінін көресіз. Жауаптарыңыз ешқайда жіберілмейді.</p>
+</div></header>
+<main class="wrap" id="app"></main>
+
+<script>
+// s — ұпай (0–3). device сұрағы ұпайға қосылмайды, тек ұсынысқа әсер етеді.
+const Q = [
+  {t:'AI құралдарын (ChatGPT, Gemini, Claude т.б.) қаншалықты жиі қолданасыз?', o:[['Ешқашан қолданбағанмын',0],['1–2 рет көрдім',1],['Айына бірнеше рет',2],['Аптасына немесе күнде',3]]},
+  {t:'Мемлекет берген ChatGPT Edu аккаунтыңыз бар ма?', o:[['Ол туралы білмеймін',0],['Білемін, бірақ кірмедім',1],['Кірдім, сирек қолданамын',2],['Тұрақты қолданамын',3]]},
+  {t:'AI-мен ҚМЖ немесе сабақ жоспарын жасап көрдіңіз бе?', o:[['Жоқ',0],['Бір рет, нәтижесі ұнамады',1],['Иә, бірақ көп түзетемін',2],['Иә, тұрақты, сапасы жақсы',3]]},
+  {t:'AI-ға тапсырма бергенде не жазасыз?', o:[['Білмеймін, жазып көрмедім',0],['Қысқа сұрақ: «Бөлшек туралы тест жаса»',1],['Сынып, тақырып, сұрақ санын көрсетемін',2],['Рөл, сынып, мақсат, форматты көрсетіп, нәтижені қайта жақсарттырамын',3]]},
+  {t:'AI-дың жауабы ұнамаса не істейсіз?', o:[['Жабамын, қайтып қолданбаймын',0],['Басқа сұрақ жазып, басынан бастаймын',1],['«Мынаны өзгерт» деп нақтылап сұраймын',2],['Мысал беріп, бірнеше рет жетілдіремін',3]]},
+  {t:'AI-ға файл (Word, PDF, Excel, сурет) жүктеп, онымен жұмыс істеп көрдіңіз бе?', o:[['Жоқ, мүмкін екенін білмедім',0],['Білемін, бірақ жасамадым',1],['Бірнеше рет жасадым',2],['Жиі: кестені талдатамын, PDF-тен тест жасатамын',3]]},
+  {t:'AI-мен БЖБ, тест немесе тапсырма парағын жасадыңыз ба?', o:[['Жоқ',0],['Бір-екі рет',1],['Иә, жауаптарын тексеріп қолданамын',2],['Иә, бірнеше нұсқасымен, дескрипторымен',3]]},
+  {t:'AI-мен ойын, интерактив немесе веб-бет жасап көрдіңіз бе?', o:[['Жоқ, бұл маған қиын сияқты',0],['Жоқ, бірақ қызық',1],['Дайын платформалармен (Wordwall, Kahoot) жасаймын',2],['Иә, AI-мен өзім жасадым',3]]},
+  {t:'Оқушылардың деректерін AI-ға жіберуге бола ма?', o:[['Білмеймін',0],['Иә, бәрібір ешкім көрмейді',0],['Мүмкін, бірақ сенімді емеспін',1],['Жоқ: аты-жөнінің орнына «1-оқушы» деп жазамын',3]]},
+  {t:'Курсқа негізінен қандай құрылғымен қатысасыз?', device:true, o:[['Тек телефон','phone'],['Мектептегі компьютер','school'],['Өз ноутбугым немесе компьютерім','laptop']]},
+];
+const LEVELS = [
+  {max:9,  name:'Бастаушы', color:'#9be7b0', mod:'А модулі', text:'Сіз AI-мен танысуды енді бастап жатырсыз, бұл қалыпты жағдай. А модулі сізге арналған: телефоннан, қадамдап, алғашқы сабақтан бастап нақты нәтижемен.',
+   plus:['Бірінші сабақта ChatGPT Edu-ге бірге кіреміз','15 минутта алғашқы ҚМЖ-ңыз дайын болады','Түсінбесеңіз, чатқа скриншот жіберсеңіз болғаны']},
+  {max:19, name:'Қолданушы', color:'#ffe08a', mod:'А + Б модулі', text:'Сіз AI-ды қолданасыз, бірақ мүмкіндігінің жартысын ғана пайдаланып жүрсіз. А модулі нәтижеңізді жақсартады, Б модулі өз құралыңызды жасауды үйретеді.',
+   plus:['Сұрау формуласы: нәтиже 2 есе жақсарады','БЖБ мен талдауды 20 минутта жасау','Б модулінде: сабаққа өз ойыныңыз']},
+  {max:99, name:'Шебер', color:'#c7bfff', mod:'Б модулі', text:'Сіз AI-ды жақсы қолданасыз. А модулі сізге оңай болады, сондықтан бірден Б модуліне келіңіз: Claude Code арқылы өз симуляторыңызды, ойыныңызды, сайтыңызды жасайсыз.',
+   plus:['Claude Code: бағдарламалаусыз веб-құрал жасау','Интерактивті симулятор мен ойын','Интернетке жариялап, оқушыларға сілтеме беру']},
+];
+let i = 0; const ans = Array(Q.length).fill(null);
+const app = document.getElementById('app');
+
+function show(){
+  const q = Q[i];
+  app.innerHTML = `
+    <div class="bar"><i style="width:${i/Q.length*100}%"></i></div>
+    <div class="step">${i+1} / ${Q.length}</div>
+    <div class="q"><h2>${q.t}</h2>
+      <div class="opts">${q.o.map((o,k)=>`<button class="opt" aria-pressed="${ans[i]===k}" onclick="pick(${k})">${o[0]}</button>`).join('')}</div>
+    </div>
+    <div class="nav">
+      <button class="btn" onclick="back()" ${i===0?'disabled':''}>← Артқа</button>
+      <button class="btn pri" onclick="next()" ${ans[i]===null?'disabled':''}>${i===Q.length-1?'Нәтижені көру':'Келесі →'}</button>
+    </div>`;
+}
+function pick(k){ ans[i] = k; if(i < Q.length-1){ i++; show(); } else show(); }
+function back(){ if(i>0){ i--; show(); } }
+function next(){ if(ans[i]===null) return; if(i < Q.length-1){ i++; show(); } else result(); }
+
+function result(){
+  let score = 0, device = 'laptop';
+  Q.forEach((q,k) => { const v = q.o[ans[k]][1]; if(q.device) device = v; else score += v; });
+  const L = LEVELS.find(l => score <= l.max);
+  let mod = L.mod, warn = '';
+  if(device === 'phone' && L.mod !== 'А модулі'){
+    warn = 'Б модуліне ноутбук немесе компьютер керек. Телефонмен А модулін толық өте аласыз.';
+    if(L.name === 'Шебер') mod = 'Б модулі (ноутбук керек)';
+  }
+  const msg = `Сәлеметсіз бе! Диагностика нәтижем: «${L.name}» (${score}/27 ұпай). Ұсынылған: ${mod}. Курс туралы толығырақ білгім келеді.`;
+  const phone = String(CONFIG.whatsapp).replace(/\D/g,'');
+  const wa = phone.length >= 11 ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(msg)}">WhatsApp арқылы жазылу</a>` : '';
+  app.innerHTML = `
+    <div class="bar"><i style="width:100%"></i></div>
+    <div class="res">
+      <div class="note">Сіздің деңгейіңіз</div>
+      <div class="lvl" style="background:${L.color}">${L.name}</div>
+      <p class="note">${score} / 27 ұпай</p>
+      <p>${L.text}</p>
+      <div class="card"><h3>Сізге ұсынылады: ${mod}</h3>
+        <ul>${L.plus.map(x=>`<li>${x}</li>`).join('')}</ul>
+        ${warn ? `<p class="note">⚠️ ${warn}</p>` : ''}
+      </div>
+      <div class="row">${wa}<a class="btn pri" href="${CONFIG.courseUrl}">Курс туралы толығырақ</a>
+        <button class="btn" onclick="i=0;ans.fill(null);show()">Қайта өту</button></div>
+    </div>`;
+}
+show();
+</script>
+</body>
+</html>
