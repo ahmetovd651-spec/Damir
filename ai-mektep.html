@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI мектебі 3D</title>
+<meta name="claude:search" content="Мұғалімдерге жасанды интеллектті түсіндіретін интерактивті 3D мектеп. Екі қабатты ғимараттың сегіз бөлмесі ашылады: әр бөлмеде AI-дың бір мүмкіндігі, әлсіз және күшті сұрау үлгісі, тексеру ережесі бар. 60 минуттық семинар жоспары мен зерттеу деректері қоса берілген. Interactive 3D school model, dollhouse view, AI training for teachers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#141a24,#e8ecf2);--mute:light-dark(#525b6a,#a5adbb);--line:light-dark(#d9dde6,#303744);--panel:light-dark(#f1f3f8,#1a1f29);--brand:#3b2bd1;--acc:light-dark(#3b2bd1,#b0a5ff);--sun:#ffd43b;--ok:light-dark(#176b34,#7fdc9b);--bad:light-dark(#b3261e,#ff9c94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans",system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(360px,430px)}
+h1,h2,h3,button,.r b,.min{font-family:Rubik,system-ui,sans-serif}
+h1{font-size:34px;line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:28px;line-height:1.1;margin:0 0 8px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 10px}
+button{font-weight:500;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+#stage{position:relative;overflow:hidden;background:light-dark(#bfe4ff,#141c46)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;font-size:18px}
+#labels button{position:absolute;left:0;top:0;min-height:32px;padding:3px 10px;border-radius:9px;border:0;background:#fff;color:#141a24;font-size:14px;white-space:nowrap;will-change:transform}
+#labels button.on{background:var(--sun)}
+.tools{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:#fff;color:#141a24;border-color:#fff}
+.tools button.main{background:var(--brand);border-color:var(--brand);color:#fff}
+#side{display:grid;grid-template-rows:auto minmax(0,1fr) auto;border-left:1px solid var(--line)}
+.tabs{display:flex;gap:4px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border-color:transparent;flex:1 1 auto;padding:8px 10px}
+.tabs button[aria-selected=true]{background:var(--brand);color:#fff}
+#view{overflow-y:auto;padding:20px 20px 28px}
+#nav{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+#nav button{flex:1}
+#nav .next{background:var(--sun);border-color:var(--sun);color:#141a24}
+.r{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;background:none;font-family:"PT Sans",sans-serif;font-weight:400;font-size:15px;line-height:1.35}
+.r b{font-size:20px;color:var(--acc);line-height:1.1}
+.r strong{display:block;font-size:16px}
+.r .min{font-weight:700;font-size:20px;color:var(--acc)}
+.r i{display:block;height:6px;border-radius:3px;background:var(--sun);margin-top:6px}
+.room{color:var(--acc);font-weight:700;margin-bottom:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.box{background:var(--panel);border-radius:14px;padding:14px;margin:0 0 10px;white-space:pre-line;overflow-wrap:break-word}
+.box small,small{color:var(--mute);font-size:14px}
+.box small{display:block;margin-bottom:4px}
+.check{border-top:3px solid var(--sun);padding-top:10px;margin-top:20px}
+ul{margin:0;padding-left:20px}li{margin-bottom:5px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:2px 10px;margin-bottom:10px;align-items:end}
+.bar i{grid-column:1/-1;height:12px;border-radius:4px;background:var(--panel);overflow:hidden}
+.bar i:before{content:"";display:block;height:100%;width:var(--w);background:var(--c,var(--brand));border-radius:4px}
+:root[data-theme=dark] .bar i:before{filter:none}
+.bar b{text-align:right;font-family:Rubik,sans-serif}
+.pick{display:grid;gap:8px;margin:10px 0}
+.pick button{text-align:left;font-family:"PT Sans",sans-serif;font-weight:400;font-size:16px;line-height:1.35}
+.pick .good{border:2px solid var(--ok)}.pick .badd{border:2px solid var(--bad)}
+.say{font-weight:700}.say.good{color:var(--ok)}.say.badd{color:var(--bad)}
+label{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px;min-height:44px;font-weight:700}
+input[type=range]{width:100%;height:32px;accent-color:var(--brand);font-size:16px}
+#plot{display:block;width:100%;height:auto;background:var(--panel);border-radius:14px}
+a{color:var(--acc)}
+@media(max-width:820px){body{grid-template:minmax(0,42fr) minmax(0,58fr)/minmax(0,1fr)}#side{border-left:0;border-top:1px solid var(--line)}h1{font-size:32px}h2{font-size:25px}.tools{left:8px;right:8px;bottom:8px}.tools button{font-size:14px;padding:6px 10px}#full{display:none}.tabs{padding:6px 12px;flex-wrap:nowrap}.tabs button{font-size:14px;padding:6px}#view{padding:16px}#nav{padding:8px 12px}}
+body.big #view{font-size:20px}body.big .r,body.big .pick button{font-size:18px}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="Мектептің 3D моделі">
+ <div id="wait">3D мектеп жүктеліп жатыр…</div>
+ <div id="labels"></div>
+ <div class="tools"><button id="wall" class="main" type="button">Қабырғаны жабу</button><button id="home" type="button">Толық көрініс</button><button id="full" type="button">Экранға жаю</button></div>
+</div>
+<section id="side">
+ <div class="tabs" role="tablist"><button type="button" role="tab" data-t="rooms">Бөлмелер</button><button type="button" role="tab" data-t="plan">Сабақ жоспары</button><button type="button" role="tab" data-t="data">Зерттеу</button></div>
+ <div id="view" tabindex="-1"></div>
+ <div id="nav"><button id="prev" type="button">Артқа</button><button id="next" class="next" type="button">Турды бастау</button></div>
+</section>
+
+<script>
+/* ---------- Мазмұны: мәтінді осы жерден өзгертіңіз ---------- */
+const ROOMS=[
+{n:'101',t:'Кіреберіс',h:'AI қалай «ойлайды»?',m:7,go:'Залдан жалғасын болжатыңыз, сосын модельдің болжамын ашыңыз.',
+ p:'ChatGPT, Gemini, Claude сияқты тілдік модельдер мәтіннің жалғасын болжайды. Нақты сұрақта болжам сенімді, ал мәлімет аз болса, модель жай ғана ықтимал нұсқаны таңдайды.',
+ kind:'guess',ch:['AI сенімді сөйлесе де, қателесуі мүмкін.','Сынып, тақырып, мақсат, уақыт: контекст неғұрлым толық болса, жауап соғұрлым дәл.']},
+{n:'102',t:'Мұғалімдер бөлмесі',h:'Сабақ жоспары минуттарда',m:10,go:'Әр мұғалім өз тақырыбымен күшті сұрауды толтырып, жоспар алады.',
+ p:'AI қысқа мерзімді жоспардың (ҚМЖ) алғашқы нұсқасын жазады. Оны өз сыныбыңызға бейімдеу сізде қалады.',
+ kind:'ask',weak:'Бөлшектер туралы сабақ жоспарын жаз.',wout:'Сабақ мақсаты: бөлшектермен таныстыру.\nБарысы: түсіндіру, жаттығу, қорытынды.',
+ why:'Сынып, уақыт, оқу мақсаты жоқ, сондықтан жауап та жалпылама.',
+ strong:'Сен 5-сынып математика мұғалімінің көмекшісісің.\nТақырып: бөлшектерді ортақ бөлімге келтіру.\nУақыты: 45 минут, сыныпта 28 оқушы.\nОқу мақсаты: [бағдарламадан көшіріп қойыңыз].\nКесте жаса: кезең, минут, мұғалім әрекеті, оқушы әрекеті, бағалау.\nСоңында 3 сұрақтық шығу билетін қос.',
+ sout:'5 мин. Қайталау: 1/2 мен 2/4 неге тең?\n10 мин. Жаңа тақырып: қағаз жолақпен 1/2 және 1/3 салыстыру.\n15 мин. Жұптық жұмыс: ортақ бөлімді табу.\n10 мин. Жеке жұмыс: үш деңгейлі тапсырма.\n5 мин. Шығу билеті: 3 сұрақ.',
+ ch:['Оқу мақсатын ресми бағдарламамен салыстырыңыз.','Минуттардың қосындысын есептеңіз: мұнда 45.']},
+{n:'103',t:'Математика сыныбы',h:'Бір тақырып, үш деңгей',m:8,go:'Бір есепті үш деңгейге бөлдіріп, жауаптарын залмен бірге шығарыңыз.',
+ p:'Бір сыныпта деңгейі әртүрлі оқушылар отырады. AI бір тақырыпқа жеңіл, орта және күрделі тапсырманы қатар құрастырады.',
+ kind:'ask',weak:'Теңдеуге есептер бер.',wout:'1) x + 2 = 5\n2) x + 3 = 7\n3) x + 4 = 9',
+ why:'Барлық есеп бірдей жеңіл: деңгей сұралмаған.',
+ strong:'7-сынып, тақырып: бір айнымалысы бар сызықтық теңдеу.\nҮш деңгейлі тапсырма құрастыр: A (негізгі), B (орта), C (мәтінді есеп, теңгемен).\nӘр деңгейге 1 есеп, толық шешуі және оқушы жиі жіберетін бір қате.',
+ sout:'A. 3x + 5 = 20. Жауабы: 5\nB. 2(x − 3) = x + 4. Жауабы: 10\nC. Дәптер қаламнан 40 теңге қымбат. 3 дәптер мен 2 қалам 870 теңге. Қалам қанша тұрады? Жауабы: 150 теңге\nЖиі қате: B есебінде жақшаны ашқанда 3-ті 2-ге көбейтпейді.',
+ ch:['Әр есепті оқушыға бермей тұрып өзіңіз шығарыңыз.','Оқушыларды «әлсіз», «күшті» деп атамай, A, B, C деп беріңіз.']},
+{n:'104',t:'Директор кабинеті',h:'Хат пен есепке аз уақыт',m:5,go:'Ата-аналарға арналған бір хабарламаны бірге жаздырыңыз.',
+ p:'Ата-анаға хабарлама, жиналыс хаттамасы, есептің мәтіні: AI бұлардың нобайын жазады, ұзақ құжатты қысқартады.',
+ kind:'ask',weak:'Ата-аналарға хат жаз.',wout:'Құрметті ата-аналар! Балаңыздың оқуына көңіл бөлуіңізді сұраймыз.',
+ why:'Не болды, қашан, не істеу керек екені белгісіз.',
+ strong:'5-сынып ата-аналарына WhatsApp хабарламасын жаз.\nСебебі: жұма күні математикадан БЖБ, тақырыбы бөлшектер.\nӨтініш: үйде 15 минут қайталау.\nҮні: сыпайы, жылы. 60 сөзден аспасын. Қазақша және орысша.',
+ sout:'Сәлеметсіздер ме, құрметті ата-аналар! Жұма күні 5-сынып математикадан БЖБ жазады, тақырыбы: бөлшектер. Балаңызбен үйде 15 минут қайталап шықсаңыз, үлкен көмек болар еді. Сұрақ болса, жазыңыздар. Рақмет!',
+ ch:['Баланың аты-жөнін, диагнозын, отбасы жағдайын жазбаңыз.','Есептегі сандарды тек өз журналыңыздан алыңыз.']},
+{n:'201',t:'Кітапхана',h:'AI-дың қатесін табыңыз',m:7,go:'Зал қай сөйлем қате екеніне дауыс берсін.',
+ p:'AI кейде жоқ кітапты, қате анықтаманы сенімді түрде жазады. Төмендегі үш сөйлемнің бірі қате. Қайсысы?',
+ kind:'find',q:['Тікбұрышты үшбұрышта гипотенузаның квадраты катеттер квадраттарының қосындысына тең.','√2 рационал сан, себебі оны 1,41 деп жазуға болады.','Катеттері 3 және 4 болса, гипотенузасы 5-ке тең.'],a:1,
+ good:'Дұрыс таптыңыз. 1,41 тек жуық мәні: √2 иррационал сан.',bad:'Бұл сөйлем дұрыс. Тағы қараңыз.',
+ ch:['Дерек пен анықтаманы оқулықтан тексеріңіз.','AI берген сілтемені ашып көріңіз: ол жоқ болуы мүмкін.']},
+{n:'202',t:'Бағалау бөлмесі',h:'Дескриптор және кері байланыс',m:8,go:'Аты жоқ бір оқушы жұмысына кері байланыс жаздырыңыз.',
+ p:'AI дескриптор құрастырып, қатені талдап, кері байланыстың нобайын береді. Бағаны мұғалім қояды.',
+ kind:'ask',weak:'Мына жұмысты бағала.',wout:'Жақсы жұмыс! 8/10.',
+ why:'Критерий жоқ, сондықтан балл неге негізделгені белгісіз.',
+ strong:'8-сынып, есеп: x² − 5x + 6 = 0.\n4 балдық дескриптор құр, әр қадамға 1 балл.\nОқушының шешуі (аты жоқ): D = 25 − 24 = 1, x = 3, x = −2.\nҚай қадамда қате бар? Дұрыс жауабын айтпай, бағыттайтын 2 сөйлемдік кері байланыс жаз.',
+ sout:'Дескриптор: D табады (1), x₁ табады (1), x₂ табады (1), Виет теоремасымен тексереді (1).\nҚате: екінші түбірдің таңбасы, тексеру жоқ.\nКері байланыс: «Дискриминантты дұрыс таптың. Екі түбірді қосып көрші: Виет теоремасы бойынша қосынды 5 болуы керек, сенде қанша шықты?»',
+ ch:['Баға туралы соңғы шешім мұғалімдікі: бұл 2026 жылғы Стандарттың талабы.','Жұмысты жүктемес бұрын аты-жөнін алып тастаңыз.']},
+{n:'203',t:'Компьютер сыныбы',h:'Өз симуляторыңызды жасаңыз',m:7,go:'Сырғытпаны қозғап, парабола қалай өзгеретінін залдан сұраңыз.',
+ p:'Код білмесеңіз де, AI-ға сипаттап, сабаққа интерактивті құрал жасата аласыз. Төмендегі график осындай сұраудың нәтижесіне мысал.',
+ kind:'plot',strong:'Бір HTML файл жаса: y = ax² + bx + c графигі.\na, b, c үшін үш сырғытпа болсын.\nТөбесінің координатасы көрсетілсін.\nИнтерфейс қазақша, телефонда да жұмыс істесін.',
+ ch:['Шеткі мәндерді байқаңыз: a = 0 болса не болады?','Сабақ алдында сыныптағы компьютерде ашып көріңіз.']},
+{n:'204',t:'Қауіпсіздік бөлмесі',h:'Болады ма, болмайды ма?',m:5,go:'Қол көтеріп дауыс беріңіз, сосын жауабын ашыңыз.',
+ p:'2026 жылғы 28 қыркүйекте мектепте AI қолдану стандарты бекітілді. Төрт жағдайды тексеріп көріңіз.',
+ kind:'quiz',qs:[['Оқушылардың аты-жөні мен бағалары бар тізімді чатқа жүктеу',0,'Болмайды. Материал алдымен иесіздендірілуі керек.'],['Аты-жөні алынған жұмыстан жиі кездесетін қатені талдату',1,'Болады. AI талдауға көмектеседі.'],['Бағаны AI өзі шешіп, автоматты түрде қоюы',0,'Болмайды. Соңғы шешімді мұғалім қабылдайды.'],['Тапсырма басталмай тұрып «AI-ды шектеулі қолдануға болады» деп жариялау',1,'Болады. Стандартта үш режим бар: өздігінен, шектеулі, рұқсат етілген. Режим айтылмаса, жұмыс өздігінен орындалады.']],
+ ch:['Оқушыға аккаунт ашқанда сервистің жас шектеуін және ата-ана келісімі керегін қараңыз.','Рұқсат етілген жұмыста оқушы AI қолданғанын және құрал атауын көрсетеді.']}
+];
+const $=s=>document.querySelector(s),view=$('#view');
+let cur=-1,tab='rooms',strong=true,gi=0;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bar=(t,v,c)=>`<div class="bar"><span>${t}</span><b>${v}%</b><i style="--w:${v}%;${c?'--c:'+c:''}"></i></div>`;
+const G=[['Тік төртбұрыштың ауданы ұзындығы мен енінің …',[['көбейтіндісіне',92],['қосындысына',6],['қатынасына',2]],'Бір жауап басым: сөйлем нақты.'],['Бүгінгі сабақтың тақырыбы: …',[['бөлшектер',26],['теңдеулер',23],['функция',19]],'Басым жауап жоқ: модель сіздің сабағыңызды білмейді. Контексті өзіңіз беруіңіз керек.']];
+const row=(r,i,x)=>`<button type="button" class="r" data-r="${i}"><b>${r.n}</b><span>${x}</span></button>`;
+const copyBox=t=>`<div class="box"><small>Сұрау</small>${esc(t)}</div><button type="button" id="copy">Сұрауды көшіру</button>`;
+const D={
+ guess:r=>`<div class="seg">${['Нақты сөйлем','Контекст жоқ'].map((t,i)=>`<button type="button" data-g="${i}" aria-pressed="${gi===i}">${t}</button>`).join('')}</div><p><strong>${G[gi][0]}</strong></p>${G[gi][1].map(x=>bar(x[0],x[1])).join('')}<p>${G[gi][2]}</p><small>Пайыздар түсіндіруге арналған үлгі.</small>`,
+ ask:r=>`<div class="seg"><button type="button" data-s="0" aria-pressed="${!strong}">Әлсіз сұрау</button><button type="button" data-s="1" aria-pressed="${strong}">Күшті сұрау</button></div>${strong?copyBox(r.strong):`<div class="box"><small>Сұрау</small>${esc(r.weak)}</div>`}<h3>AI жауабы (үлгі)</h3><div class="box">${esc(strong?r.sout:r.wout)}</div>${strong?'':`<p class="say badd">${r.why}</p>`}`,
+ find:r=>`<div class="pick">${r.q.map((x,i)=>`<button type="button" data-f="${i}">${x}</button>`).join('')}</div><p class="say" id="say" role="status"></p>`,
+ quiz:r=>r.qs.map((x,i)=>`<h3>${x[0]}</h3><div class="seg"><button type="button" data-q="${i}" data-v="1">Болады</button><button type="button" data-q="${i}" data-v="0">Болмайды</button></div><p class="say" id="q${i}" role="status"></p>`).join(''),
+ plot:r=>`<svg id="plot" viewBox="0 0 360 230" role="img" aria-label="Парабола графигі"></svg><p id="eq" class="say" style="margin-top:8px"></p>${[['a',-3,3,.5,1],['b',-6,6,1,-2],['c',-5,5,1,-3]].map(x=>`<label for="k${x[0]}"><span id="v${x[0]}"></span><input type="range" id="k${x[0]}" min="${x[1]}" max="${x[2]}" step="${x[3]}" value="${x[4]}"></label>`).join('')}${copyBox(r.strong)}`
+};
+function plot(){
+ const v=k=>+$('#k'+k).value,a=v('a'),b=v('b'),c=v('c'),X=x=>180+x*22,Y=y=>115-y*11,f=n=>String(+n.toFixed(2)).replace('.',',').replace('-','−');
+ for(const k of 'abc')$('#v'+k).textContent=k+' = '+f(v(k));
+ let s='';for(let i=-8;i<=8;i++)s+=`<path d="M${X(i)} 0V230M0 ${Y(i)}H360" stroke="var(--line)"/>`;
+ let d='';for(let x=-8.2;x<=8.2;x+=.1)d+=(d?'L':'M')+X(x).toFixed(1)+' '+Math.max(-2000,Math.min(2000,Y(a*x*x+b*x+c))).toFixed(1);
+ s+=`<path d="M0 115H360M180 0V230" stroke="var(--ink)" stroke-width="1.5"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="3.5"/>`;
+ let t='a = 0: парабола емес, түзу шықты.';
+ if(a){const x=-b/2/a,y=c-b*b/4/a;t=`Төбесі: (${f(x)}; ${f(y)})`;s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/>`}
+ $('#plot').innerHTML=s;$('#eq').textContent=t;
+}
+const SRC={q:'https://qumash.kz/news/v-kazahstane-stalo-mnogo-uchiteley-no-zarplaty-vse-esche-nizhe-srednego-pokazatelya/',o:'https://www.oecd.org/en/publications/results-from-talis-2024-country-notes_e127f9e2-en/kazakhstan_a2edca40-en.html',g:'https://news.gallup.com/poll/691967/three-teachers-weekly-saving-six-weeks-year.aspx',z:'https://www.zakon.kz/pravo/6534387-primenenie-ii-v-shkolakh-utverzhden-standart.html',p:'https://24.kz/ru/news/obrazovanie-i-nauka/802966-poslanie-2026-v-kazakhstane-peresmotryat-nagruzku-na-shkolnykh-pedagogov',b:'https://rus.baq.kz/350-tysyach-uchiteley-kazahstana-proshli-besplatnyy-kurs-po-ii_300032960/'};
+const src=(k,t)=>`<p><small>Дереккөз: <a href="${SRC[k]}">${t}</a></small></p>`;
+const dataView=()=>`<h2>Мұғалімге не керек?</h2><p>Қазақстан мұғалімдері AI-ды OECD орташасынан жиі қолданады. Демек, сабағыңыз «AI деген не?» деумен шектелмей, дағды мен тексеруді үйретуі керек.</p>
+<h3>AI қолданатын мұғалімдер, TALIS 2024</h3>${bar('Қазақстан',59)}${bar('OECD орташасы',36,'#7c8596')}${src('q','Qumash, TALIS 2024 дерегі')}
+<h3>Қазақстанда не үшін қолданады</h3>${bar('Тақырыпты тез зерттеу, қысқаша мазмұндау',87)}${bar('Сабақ жоспары мен тапсырма',79)}${bar('Оқушы нәтижесін талдау',66)}
+<h3>Қолданбайтындар не дейді</h3>${bar('Инфрақұрылым жетіспейді',61,'#c2410c')}${bar('Дағды жетіспейді',51,'#c2410c')}<p><small>Дереккөз: <a href="${SRC.o}">OECD, TALIS 2024, Қазақстан</a>. Бұл бес сан іздеу жүйесінің үзіндісінен алынды, слайдқа қоймас бұрын түпнұсқадан тексеріңіз.</small></p>
+<h3>Уақыт үнемі</h3><p>АҚШ-та AI-ды апта сайын қолданатын мұғалімдер аптасына орта есеппен 5,9 сағат үнемдейміз деп бағалаған. Бұл АҚШ-тың дерегі, Қазақстанға тура көшіруге болмайды.</p>${src('g','Gallup, 2025, 2 232 мұғалім')}
+<h3>Есеп көп</h3><p>2026 жылғы Жолдауда қағаз жұмысының орнын цифрлық платформалардағы шексіз есептер басқаны айтылып, педагог жүктемесін қайта қарау тапсырылды.</p>${src('p','24.kz')}
+<h3>Ереже өзгерді</h3><p>2026 жылғы 28 қыркүйектегі Стандарт: деректі иесіздендіру, бағаны мұғалім шешуі, тапсырма режимін алдын ала жариялау.</p>${src('z','Zakon.kz')}
+<h3>Нарықта кім бар</h3><p>«Өрлеу» орталығының тегін онлайн курсынан шамамен 350 мың мұғалім өтті. Сіздің айырмашылығыңыз: пән бойынша тірі практика және дайын нәтиже.</p>${src('b','BAQ.kz')}`;
+const planView=()=>`<h2>60 минуттық семинар</h2><p>Қатысушы өз тақырыбына дайын ҚМЖ, үш деңгейлі тапсырмамен және қауіпсіздік ережесін біліп кетеді. Керегі: проектор, әр мұғалімге телефон не ноутбук, интернет.</p>
+<div class="r"><span class="min">3</span><span><strong>Мектеп алдында</strong>«Аптасына ең көп уақытыңызды не алады?» деп сұрап, үш жауапты тақтаға жазыңыз.<i style="width:30%"></i></span></div>
+${ROOMS.map((r,i)=>`<button type="button" class="r" data-r="${i}"><span class="min">${r.m}</span><span><strong>${r.n}. ${r.t}</strong>${r.go}<i style="width:${r.m*10}%"></i></span></button>`).join('')}
+<div class="check"><h3 style="margin-top:0">Өткізер алдында</h3><ul><li>Әр сұрауды кемінде екі рет өзіңіз сынап көріңіз: жауап әр жолы өзгереді.</li><li>Интернет үзілсе деп, жауаптардың скриншотын дайындаңыз.</li><li>Алғашқы сабақты 3–5 курстасыңызға өткізіп, қай жерде түсінбегенін жазып алыңыз.</li></ul></div>`;
+function draw(){
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+ const r=ROOMS[cur];
+ if(tab==='plan')view.innerHTML=planView();
+ else if(tab==='data')view.innerHTML=dataView();
+ else if(!r)view.innerHTML=`<h1>AI мектебі</h1><p>Сегіз бөлме, мұғалімнің сегіз қажеттілігі. Бөлмені басыңыз: AI не істей алатынын көріп, сұрауды көшіріп, нәтижені қалай тексеру керегін біліңіз.</p>${ROOMS.map((r,i)=>row(r,i,`<strong>${r.h}</strong>${r.t}`)).join('')}`;
+ else{view.innerHTML=`<div class="room">${r.n}. ${r.t}</div><h2>${r.h}</h2><p>${r.p}</p>${D[r.kind](r)}<div class="check"><h3 style="margin-top:0">Есте ұстаңыз</h3><ul>${r.ch.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;if(r.kind==='plot')plot()}
+ $('#nav').hidden=tab!=='rooms';$('#prev').disabled=cur<0;
+ $('#prev').textContent=cur===0?'Тізімге':'Артқа';
+ $('#next').textContent=cur<0?'Турды бастау':cur===ROOMS.length-1?'Турды аяқтау':'Келесі: '+ROOMS[cur+1].n;
+}
+function go(i,keep){cur=i>=ROOMS.length?-1:i;tab='rooms';strong=true;gi=0;draw();view.scrollTop=0;
+ if(!keep)try{history.replaceState(null,'',cur<0?location.pathname+location.search:'#'+ROOMS[cur].n)}catch(e){}
+ window.on3d&&window.on3d(cur)}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+$('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.t==='rooms'&&tab==='rooms')return go(-1);tab=b.dataset.t;draw();view.scrollTop=0}};
+view.oninput=plot;
+view.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,r=ROOMS[cur];
+ if(d.r)go(+d.r);
+ else if(d.g){gi=+d.g;draw()}
+ else if(d.s){strong=d.s==='1';draw()}
+ else if(d.f){const ok=+d.f===r.a;b.className=ok?'good':'badd';const s=$('#say');s.className='say '+b.className;s.textContent=ok?r.good:r.bad}
+ else if(d.q){const x=r.qs[d.q],ok=+d.v===x[1],s=$('#q'+d.q);b.parentNode.querySelectorAll('button').forEach(k=>k.setAttribute('aria-pressed',k===b));s.className='say '+(ok?'good':'badd');s.textContent=(ok?'Дұрыс. ':'Қате. ')+x[2]}
+ else if(b.id==='copy'){try{await navigator.clipboard.writeText(r.strong);b.textContent='Көшірілді'}catch(_){const g=getSelection(),n=document.createRange();n.selectNodeContents(b.previousElementSibling);g.removeAllRanges();g.addRange(n);b.textContent='Мәтін белгіленді, көшіріп алыңыз'}}
+};
+addEventListener('keydown',e=>{if(e.target.matches('input')||e.altKey||e.ctrlKey||e.metaKey||tab!=='rooms')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft'&&cur>=0)go(cur-1)});
+$('#full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})};
+addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;document.body.classList.toggle('big',f);$('#full').textContent=f?'Экраннан шығу':'Экранға жаю'});
+const fromHash=()=>go(ROOMS.findIndex(r=>'#'+r.n===location.hash),true);
+addEventListener('hashchange',fromHash);fromHash();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(async()=>{
+const wait=$('#wait'),stage=$('#stage');
+if(!window.THREE||!THREE.OrbitControls){wait.textContent='3D кітапхана жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз. Бөлмелердің мазмұны жұмыс істеп тұр.';return}
+let ren;try{ren=new THREE.WebGLRenderer({antialias:true})}catch(e){wait.textContent='Бұл браузер 3D (WebGL) көрсете алмайды. Бөлмелердің мазмұны жұмыс істеп тұр.';return}
+try{await Promise.race([document.fonts.load('700 40px Rubik','МектепABC'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+THREE.ColorManagement.legacyMode=false; // түстер дәл шығуы үшін
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const W=6.4,H=3.6,Dp=5.2,X0=-9.6; // бөлме өлшемі, метр
+const scene=new THREE.Scene(),school=new THREE.Group();school.name='AI мектебі';scene.add(school);
+const mats={},M=(c,o)=>{const k=c+JSON.stringify(o||0);return mats[k]||(mats[k]=new THREE.MeshStandardMaterial({color:c,roughness:.85,...o}))};
+const uBox=new THREE.BoxGeometry(1,1,1),uCyl=new THREE.CylinderGeometry(.5,.5,1,20),uSph=new THREE.SphereGeometry(.5,20,14),uCone=new THREE.ConeGeometry(.5,1,16);
+const add=(g,geo,w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(geo,typeof m==='string'?M(m):m);o.scale.set(w,h,d);o.position.set(x,y+h/2,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+const box=(g,...a)=>add(g,uBox,...a),cyl=(g,...a)=>add(g,uCyl,...a),sph=(g,...a)=>add(g,uSph,...a),cone=(g,...a)=>add(g,uCone,...a);
+const grp=(p,x,y,z,r)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=r||0;p.add(g);return g};
+// мәтіні бар тақта
+function sign(g,w,h,x,y,z,bg,paint){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const k=c.getContext('2d');k.fillStyle=bg;k.fillRect(0,0,c.width,c.height);k.textAlign='center';k.textBaseline='middle';paint(k,c.width,c.height);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.8}));m.position.set(x,y+h/2,z);g.add(m);return m}
+const txt=(c,px,...l)=>(k,w,h)=>{k.fillStyle=c;k.font=`700 ${px}px Rubik,Arial,sans-serif`;l.forEach((s,i)=>k.fillText(s,w/2,h/2+(i-(l.length-1)/2)*px*1.35))};
+const frame=(g,w,h,x,y,z,c)=>box(g,w+.16,h+.16,.08,x,y-.08,z-.05,c||'#8a5a33');
+const WOOD='#d9a566',SKIN='#e8b48c';
+function desk(g,x,z,w=1.3,r=0,c=WOOD){const q=grp(g,x,0,z,r);box(q,w,.07,.65,0,.7,0,c);for(const i of[-1,1])box(q,.07,.7,.55,i*(w/2-.08),0,0,'#7c8596');return q}
+function chair(g,x,z,r=0,c='#3b2bd1'){const q=grp(g,x,0,z,r);box(q,.46,.06,.46,0,.42,0,c);box(q,.46,.5,.06,0,.48,.22,c);for(const i of[-1,1])for(const j of[-1,1])box(q,.05,.42,.05,i*.19,0,j*.19,'#7c8596')}
+function person(g,x,z,r,c,hair='#2a1b12',s=1,sit){const q=grp(g,x,sit?.12:0,z,r);q.scale.setScalar(s);
+ for(const i of[-1,1]){cyl(q,.17,.7,.17,i*.12,0,0,'#28304a');const a=cyl(q,.13,.62,.13,i*.32,.72,.03,c);a.rotation.z=i*.14;sph(q,.14,.14,.14,i*.37,.62,.05,SKIN)}
+ const b=cyl(q,.52,.72,.34,0,.68,0,c);sph(q,.52,.26,.34,0,1.27,0,c);sph(q,.42,.46,.42,0,1.44,0,SKIN);sph(q,.47,.36,.47,0,1.62,-.045,hair);
+ for(const i of[-1,1])sph(q,.05,.06,.04,i*.09,1.66,.2,'#141a24');return q}
+function laptop(g,x,y,z,r=0,c='#8fd3ff'){const q=grp(g,x,y,z,r);box(q,.5,.03,.34,0,0,0,'#c3c9d4');const s=box(q,.5,.34,.03,0,.02,-.18,'#59606e');s.rotation.x=-.2;const p=box(q,.44,.28,.01,0,.05,-.155,M(c,{emissive:c,emissiveIntensity:.5}));p.rotation.x=-.2}
+function plant(g,x,z,s=1){const q=grp(g,x,0,z);q.scale.setScalar(s);cyl(q,.42,.4,.42,0,0,0,'#e07a3f');for(let i=0;i<6;i++){const a=i*1.05,l=sph(q,.24,.8,.24,Math.cos(a)*.16,.4,Math.sin(a)*.16,i%2?'#2f8f4a':'#46ab5e');l.rotation.set(Math.sin(a)*.45,0,-Math.cos(a)*.45)}}
+const BOOKS=['#e4483b','#ffd43b','#3b2bd1','#2f8f4a','#f08a3c','#1b9aaa','#ad1457','#f5f1e6'];
+function shelf(g,x,z,w=1.6,h=2.4,r=0){const q=grp(g,x,0,z,r);box(q,w,h,.08,0,0,-.17,'#9a6638');for(const i of[-1,1])box(q,.07,h,.42,i*w/2,0,0,'#b57a45');const n=Math.round(h/.6);for(let i=0;i<=n;i++)box(q,w,.05,.42,0,i*(h-.05)/n,0,'#b57a45');
+ for(let i=0;i<n;i++){let p=-w/2+.1,k=i*3;while(p<w/2-.2){const t=.09+((k*7)%5)*.018;box(q,t,.32+((k*5)%4)*.035,.28,p+t/2,i*(h-.05)/n+.05,.02,BOOKS[(k*3+i)%8]);p+=t+.012;k++}}return q}
+// ---- бөлмелер ----
+const COL=['#ffe08a','#f7b7a3','#b9e3c6','#c9c0f5','#f4cf9f','#a9d8f0','#8f9bf0','#f2a7b8'];
+const FURN=[
+g=>{const q=grp(g,-1.6,0,-.5);box(q,2.2,1,.6,0,0,0,'#3b2bd1');box(q,2.4,.08,.8,0,1,0,'#fff');person(g,-1.6,-1.3,0,'#e4483b');
+ frame(g,2.6,1.5,1.3,1.35,-2.42,'#28304a');sign(g,2.6,1.5,1.3,1.35,-2.38,'#141a44',txt('#ffd43b',74,'2 + 2 = ?','AI: 4'));
+ for(let i=0;i<3;i++)box(g,.5,.45,.5,.6+i*.7,0,-1.5,['#ffd43b','#e4483b','#1b9aaa'][i]);plant(g,2.6,-1.8,1.1);plant(g,-2.75,1.4,.9);person(g,.9,.6,2.6,'#2f8f4a','#5a3520',.8);person(g,1.7,.9,-2.6,'#f08a3c','#17110d',.8)},
+g=>{cyl(g,2.6,.09,1.7,0,.72,-.2,WOOD);cyl(g,.3,.72,.3,0,0,-.2,'#7c8596');for(const[a,c]of[[.6,'#ad1457'],[2.5,'#1b9aaa'],[-1.57,'#5b46e0']]){const x=Math.cos(a)*1.65,z=-.2-Math.sin(a)*1.15;if(a>0)person(g,x,z,Math.atan2(-x,-.2-z),c,'#2a1b12',1,1);chair(g,x,z+(a>0?-.05:.3),a>0?Math.PI:0,'#f08a3c')}
+ laptop(g,-.5,.81,-.1,.3);laptop(g,.5,.81,-.25,-.4,'#b9f5c9');cyl(g,.1,.12,.1,0,.81,.25,'#fff');shelf(g,-2.3,-2.2,1.4,2.2);
+ frame(g,2.1,1.3,.5,1.5,-2.42);sign(g,2.1,1.3,.5,1.5,-2.38,'#fff',(k,w,h)=>{k.fillStyle='#3b2bd1';k.fillRect(0,0,w,70);k.fillStyle='#fff';k.font='700 44px Rubik,Arial';k.fillText('ҚМЖ · 45 минут',w/2,37);[5,10,15,10,5].reduce((x,m,i)=>{k.fillStyle=BOOKS[i];k.fillRect(30+x*10,120,m*10-6,120);return x+m},0)});box(g,.9,1,.5,2.5,0,-2.1,'#fff');box(g,.4,.5,.35,2.5,1,-2.1,'#28304a')},
+g=>{frame(g,3.6,1.5,0,1.25,-2.42);sign(g,3.6,1.5,0,1.25,-2.38,'#1f5a43',txt('#fff',58,'3x + 5 = 20','x = 5'));person(g,-2.3,-1.7,.5,'#3b2bd1');
+ for(let i=0;i<3;i++)for(let j=0;j<2;j++){const x=-1.7+i*1.7,z=-.5+j*1.6;desk(g,x,z,1.15);chair(g,x,z+.62,0,['#2f8f4a','#ffd43b','#e4483b'][i]);box(g,.34,.02,.24,x,.77,z,'#fff');if((i+j)%2===0)person(g,x,z+.55,Math.PI,['#2f8f4a','#f08a3c','#e4483b'][i],['#2a1b12','#5a3520','#17110d'][i],.78,1)}},
+g=>{const q=desk(g,.2,-.8,2.6,0,'#8a5a33');box(q,2.4,.55,.06,0,.1,.24,'#8a5a33');person(g,.2,-1.55,0,'#28304a','#4a4a4a');laptop(g,.8,.77,-.8,Math.PI-.3);for(let i=0;i<5;i++)box(g,.42,.05,.32,-.6,.77+i*.05,-.75,i%2?'#fff':'#d9dde6');
+ chair(g,-.6,.75,0,'#ad1457');chair(g,1,.75,0,'#ad1457');shelf(g,-2.3,-2.2,1.3,2.3);cyl(g,.06,2.3,.06,2.4,0,-2,'#d8b24a');box(g,.75,1,.03,2.02,1.2,-2,'#00a3c4');cyl(g,.36,.02,.36,2.02,1.52,-1.98,'#ffd43b').rotation.x=Math.PI/2;
+ frame(g,1.7,1.1,.3,1.7,-2.42,'#d8b24a');sign(g,1.7,1.1,.3,1.7,-2.38,'#fff',txt('#28304a',72,'Есеп','5 минутта'));plant(g,2.6,.9)},
+g=>{for(let i=0;i<4;i++)shelf(g,-2.3+i*1.53,-2.2,1.45,2.8);cyl(g,1.7,.08,1.7,.3,.72,.2,WOOD);cyl(g,.25,.72,.25,.3,0,.2,'#7c8596');box(g,.3,.02,.4,.05,.8,.2,'#fff');box(g,.3,.02,.4,.36,.8,.2,'#fff');chair(g,-.95,.4,-1.57,'#1b9aaa');person(g,-.9,.3,1.57,'#ffd43b','#5a3520',.85,1);person(g,1.9,-1.2,Math.PI,'#ad1457');for(let i=0;i<4;i++)box(g,.5,.1,.36,-2.5,i*.1,.9,BOOKS[i*2]);
+ const l=grp(g,.95,.95,.35);const t=new THREE.Mesh(new THREE.TorusGeometry(.26,.045,10,28),M('#28304a'));t.castShadow=true;l.add(t);const h=cyl(l,.07,.42,.07,.27,-.58,0,'#28304a');h.rotation.z=.75;cyl(l,.48,.02,.48,0,-.01,0,M('#cfefff',{transparent:true,opacity:.5})).rotation.x=Math.PI/2},
+g=>{desk(g,-.9,-.5,1.9);desk(g,1.3,-.5,1.7);person(g,-.9,-1.2,0,'#2f8f4a');for(let s=0;s<3;s++)for(let i=0;i<4+s*3;i++)box(g,.4,.03,.3,.8+s*.5,.77+i*.03,-.5,i%3?'#fff':'#ffd9d4');for(let i=0;i<3;i++)box(g,.34,.02,.26,-1.45+i*.5,.77,-.42,'#fff');chair(g,-.9,.5);
+ frame(g,2.6,1.5,-1.1,1.35,-2.42,'#fff');sign(g,2.6,1.5,-1.1,1.35,-2.38,'#f7f8fb',(k,w,h)=>{[.45,.7,.58,.9].forEach((v,i)=>{k.fillStyle=['#e4483b','#ffd43b','#1b9aaa','#3b2bd1'][i];k.fillRect(60+i*105,h-30-v*220,75,v*220)})});
+ frame(g,1.5,1.5,1.7,1.35,-2.42,'#28304a');sign(g,1.5,1.5,1.7,1.35,-2.38,'#fff',(k,w,h)=>{for(let i=0;i<4;i++){const y=90+i*112;k.strokeStyle='#28304a';k.lineWidth=8;k.strokeRect(60,y-32,64,64);k.fillStyle='#c3c9d4';k.fillRect(160,y-14,270,28);if(i<3){k.strokeStyle='#2f8f4a';k.lineWidth=18;k.beginPath();k.moveTo(72,y);k.lineTo(92,y+20);k.lineTo(132,y-34);k.stroke()}}});plant(g,2.7,1)},
+g=>{frame(g,3,1.6,0,1.3,-2.42,'#141a24');sign(g,3,1.6,0,1.3,-2.38,'#141a44',(k,w,h)=>{k.strokeStyle='#5460b8';k.lineWidth=2;for(let i=0;i<13;i++){k.beginPath();k.moveTo(i*43,0);k.lineTo(i*43,h);k.moveTo(0,i*43);k.lineTo(w,i*43);k.stroke()}k.strokeStyle='#ffd43b';k.lineWidth=12;k.beginPath();for(let x=-3;x<=3;x+=.1)k.lineTo(w/2+x*62,h-40-x*x*32);k.stroke()});
+ for(let i=0;i<3;i++)for(let j=0;j<2;j++){const x=-1.9+i*1.9,z=-.9+j*1.7;desk(g,x,z,1.3,0,'#fff');box(g,.08,.2,.08,x,.77,z-.1,'#59606e');box(g,.75,.46,.05,x,.92,z-.12,'#28304a');const c=['#ffd43b','#7df0c0','#ff9ec0'][(i+j)%3];box(g,.67,.38,.01,x,.96,z-.09,M(c,{emissive:c,emissiveIntensity:.45}));box(g,.5,.02,.18,x,.77,z+.16,'#c3c9d4');chair(g,x,z+.75,0,'#28304a');if((i+j)%2)person(g,x,z+.66,Math.PI,BOOKS[i*2],'#2a1b12',.78,1)}},
+g=>{for(let i=0;i<2;i++){const x=1.7+i*.95;box(g,.85,2.3,.75,x,0,-2,'#28304a');for(let k=0;k<7;k++){box(g,.7,.2,.02,x,.2+k*.29,-1.62,'#3d4763');for(let l=0;l<3;l++){const c=['#7df0c0','#ffd43b','#7df0c0'][(k+l)%3];box(g,.06,.06,.02,x-.24+l*.12,.27+k*.29,-1.6,M(c,{emissive:c,emissiveIntensity:.8}))}}}
+ const s=new THREE.Shape();s.moveTo(0,.95);s.quadraticCurveTo(.4,.75,.75,.75);s.quadraticCurveTo(.78,-.35,0,-.9);s.quadraticCurveTo(-.78,-.35,-.75,.75);s.quadraticCurveTo(-.4,.75,0,.95);
+ const e=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.14,bevelEnabled:true,bevelSize:.05,bevelThickness:.04,bevelSegments:3}),M('#3b2bd1'));e.position.set(-1.9,2.1,-2.4);e.castShadow=true;g.add(e);
+ const a=box(g,.16,.5,.1,-2.13,1.77,-2.12,'#ffd43b');a.rotation.z=.75;const b=box(g,.16,.95,.1,-1.68,1.7,-2.12,'#ffd43b');b.rotation.z=-.6;
+ desk(g,-.1,-.5,1.9);laptop(g,-.1,.77,-.5,Math.PI);person(g,-.1,-1.25,0,'#1b9aaa');const c=grp(g,2.6,2.75,1.2,-.6);box(c,.28,.22,.5,0,0,0,'#59606e');cyl(c,.16,.06,.16,0,.03,.27,'#141a24').rotation.x=Math.PI/2;box(c,.06,.62,.06,0,.2,-.1,'#59606e');plant(g,-2.75,-1.9)}
+];
+const rooms=[];
+ROOMS.forEach((r,i)=>{const x=X0+(i%4)*W,y=.3+Math.floor(i/4)*H,g=grp(school,x,y,0);g.name=r.n+' '+r.t;
+ box(g,W,H,.15,0,0,-Dp/2,COL[i]);box(g,W,.06,Dp,0,0,0,['#e9d3ad','#d8b98c'][(i+(i>3))%2]);box(g,W,.2,.05,0,.06,-Dp/2+.1,'#fff');
+ FURN[i](g);rooms.push({g,x,y,box:new THREE.Box3(new THREE.Vector3(x-W/2,y,-Dp/2),new THREE.Vector3(x+W/2,y+H,Dp/2))})});
+const L=W*4,shell=grp(school,0,0,0);shell.name='Қаңқа';
+box(shell,L+1,.3,Dp+1,0,0,0,'#aeb4c0');
+for(let i=0;i<=4;i++)box(shell,.18,H*2,Dp,-L/2+i*W,.3,0,'#fff');
+box(shell,L+.18,.16,Dp+.02,0,.22+H,0,'#fff');box(shell,L+.9,.35,Dp+.9,0,.3+H*2,0,'#3b2bd1');box(shell,L-.6,.3,Dp-.6,0,.65+H*2,0,'#5b4ce6');
+for(let i=0;i<5;i++){const p=box(shell,1.9,.06,1.3,-8+i*2.3,1.35+H*2,-.3,M('#1b2a5c',{roughness:.3,metalness:.3}));p.rotation.x=.5;box(shell,.08,.5,.08,-8+i*2.3,.95+H*2,-.3,'#aeb4c0')}
+{const b=grp(shell,6.5,.95+H*2,0);box(b,5.6,1.15,.14,0,.1,1.9,'#ffd43b');sign(b,5.4,1,0,.17,1.98,'#ffd43b',txt('#241a8a',68,'AI МЕКТЕБІ'));for(const s of[-1,1])box(b,.1,.6,.1,s*2.3,-.2,1.85,'#59606e')}
+// алдыңғы қабырға: ашқанда жерге түседі
+const facade=grp(school,0,0,0);facade.name='Алдыңғы қабырға';
+{const z=Dp/2+.12;box(facade,L+.2,H*2,.2,0,.3,z,'#fbf6ea');box(facade,L+.3,.22,.3,0,.2+H,z,'#ffd43b');box(facade,L+.3,.5,.3,0,.3,z,'#e07a3f');
+ const glass=M('#7cc4ea',{roughness:.15,metalness:.2});
+ for(let i=0;i<8;i++){const x=X0+(i%4)*W,y=.3+Math.floor(i/4)*H;if(i===0){box(facade,3,2.9,.3,x,.3,z,'#3b2bd1');for(const s of[-1,1]){box(facade,1.2,2.4,.1,x+s*.65,.35,z+.14,glass);box(facade,.06,.7,.08,x+s*.12,1.2,z+.24,'#ffd43b')}continue}
+  for(const s of[-1,1]){box(facade,2.3,1.9,.26,x+s*1.45,y+1,z,'#fff');box(facade,2.1,1.7,.06,x+s*1.45,y+1.1,z+.12,glass);box(facade,.07,1.7,.1,x+s*1.45,y+1.1,z+.13,'#fff');box(facade,2.5,.1,.5,x+s*1.45,y+.92,z+.1,'#fff')}}
+ box(facade,3.8,.2,2,X0,3.35,z+1,'#ffd43b');for(const s of[-1,1])cyl(facade,.16,3.1,.16,X0+s*1.6,.25,z+1.7,'#fff')}
+// ---- аула ----
+const yard=grp(school,0,0,0);yard.name='Аула';
+const ground=cyl(yard,72,.4,72,0,-.4,0,'#7cc46a');ground.geometry=new THREE.CylinderGeometry(.5,.5,1,72);ground.castShadow=false;
+box(yard,3.4,.06,15,X0,0,10,'#f0dfbb');box(yard,L+6,.05,3,0,0,5.2,'#f0dfbb');for(let i=0;i<2;i++)box(yard,3.6-i*.3,.13,1.4-i*.6,X0,i*.13,Dp/2+1-i*.1,'#c9ced8');
+const tree=(x,z,s=1,k)=>{const q=grp(yard,x,0,z);q.scale.setScalar(s);cyl(q,.36,1.6,.36,0,0,0,'#8a5a33');if(k){for(let i=0;i<3;i++)cone(q,2.5-i*.6,1.7,2.5-i*.6,0,1.1+i*.95,0,i%2?'#2f8456':'#256f47')}else{sph(q,2.6,2.4,2.6,0,1.2,0,'#3f9d50');sph(q,1.8,1.7,1.8,.9,1.7,.3,'#54b365');sph(q,1.7,1.6,1.7,-.8,1.9,.2,'#48a75a')}};
+[[-16,3,1.3],[-19,-5,1.5,1],[-16,-8,1.6],[16,2.5,1.25],[19,-4,1.6,1],[17,-9,1.5],[-8,-8,1.7,1],[0,-9,1.6],[8,-8,1.6,1],[22,4,1.2,1],[-23,2,1.3],[-15,11,1.1,1]].forEach(a=>tree(...a));
+{const q=grp(yard,-15,0,6.5);cyl(q,.7,.3,.7,0,0,0,'#c9ced8');cyl(q,.1,6.4,.1,0,0,0,'#fff');box(q,2.2,1.15,.04,1.12,5.1,0,'#00a3c4');const s=cyl(q,.5,.02,.5,1.12,5.45,.03,'#ffd43b');s.rotation.x=Math.PI/2;s.position.y=5.7}
+{const q=grp(yard,10.5,.01,12.5);box(q,10,.05,6,0,0,0,'#d9603b');box(q,9.6,.06,5.6,0,0,0,'#e87a4f');box(q,.08,.07,5.6,0,0,0,'#fff');const t=new THREE.Mesh(new THREE.TorusGeometry(1,.04,6,40),M('#fff'));t.rotation.x=Math.PI/2;t.position.y=.07;q.add(t);
+ for(const s of[-1,1]){cyl(q,.12,2.6,.12,s*4.6,0,0,'#59606e');box(q,.08,.8,1.2,s*4.45,2.2,0,'#fff');const h=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,8,20),M('#e4483b'));h.rotation.x=Math.PI/2;h.position.set(s*4.15,2.3,0);q.add(h)}sph(q,.32,.32,.32,-1.3,.05,.9,'#f08a3c');person(q,-1.9,1,1.4,'#3b2bd1','#2a1b12',.8);person(q,1.6,-.7,-1.3,'#ffd43b','#5a3520',.8)}
+person(yard,X0+.8,9,2.9,'#e4483b','#17110d',.8);person(yard,X0-.7,9.6,-3,'#1b9aaa','#5a3520',.8);
+for(const x of[-13,-3.2]){const q=grp(yard,x,0,7.2);box(q,1.7,.1,.5,0,.45,0,WOOD);for(const s of[-1,1])box(q,.1,.45,.4,s*.7,0,0,'#59606e')}
+// робот-жолсерік
+const bot=grp(school,-4,.05,7);bot.name='Робот';bot.scale.setScalar(.88);{const w=M('#ffffff',{roughness:.4});cyl(bot,.7,.16,.7,0,.02,0,'#28304a');sph(bot,.8,.9,.7,0,.2,0,w);box(bot,.4,.24,.06,0,.55,.33,'#ffd43b');const h=sph(bot,1,.78,.8,0,1.12,0,w);sph(bot,.8,.5,.3,0,1.25,.29,'#141a44');for(const s of[-1,1]){sph(bot,.13,.18,.06,s*.17,1.42,.43,M('#7df0ff',{emissive:'#7df0ff',emissiveIntensity:1}));const a=sph(bot,.2,.55,.2,s*.5,.42,.05,'#5b4ce6');a.rotation.z=s*.5}cyl(bot,.05,.3,.05,0,1.86,0,'#28304a');sph(bot,.17,.17,.17,0,2.12,0,M('#ffd43b',{emissive:'#ffd43b',emissiveIntensity:.6}))}
+// ---- жарық, камера ----
+ren.outputEncoding=THREE.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const hemi=new THREE.HemisphereLight('#ffffff','#e2c79c',.95),sun=new THREE.DirectionalLight('#fff3da',.88);sun.position.set(-14,20,26);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-24,right:24,top:20,bottom:-18,near:1,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(hemi,sun);
+const sky=()=>{const t=document.documentElement.dataset.theme,d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;scene.background=new THREE.Color(d?'#141c46':'#bfe4ff');scene.fog=new THREE.Fog(scene.background,62,125);hemi.intensity=d?.6:.95;sun.intensity=d?.55:.88};sky();
+new MutationObserver(sky).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',sky);
+const cam=new THREE.PerspectiveCamera(35,1,.5,220),ctl=new THREE.OrbitControls(cam,ren.domElement);
+Object.assign(ctl,{enableDamping:true,maxPolarAngle:1.54,minDistance:5,maxDistance:75,enablePan:false});
+stage.prepend(ren.domElement);wait.remove();
+let open=true,focus=cur,fly=null,moved=false,w=1,h=1;
+const labels=ROOMS.map((r,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>go(i);$('#labels').append(b);return b});
+function aim(now){const r=rooms[focus],t=Math.tan(cam.fov*Math.PI/360),bw=r?W+.5:L+3,bh=r?H+1.2:H*2+3.8,d=Math.max(bh/2/t,bw/2/t/cam.aspect)+Dp/2;
+ const T=r?new THREE.Vector3(r.x,r.y+H/2,0):new THREE.Vector3(0,H+.6,0),P=r?new THREE.Vector3(r.x,r.y+H/2+.55,d):new THREE.Vector3(open?-d*.13:-d*.42,H+(open?d*.13:d*.27),d*(open?.98:.88));
+ if(now||calm){cam.position.copy(P);ctl.target.copy(T);fly=null}else fly={t:0,p0:cam.position.clone(),t0:ctl.target.clone(),P,T}}
+function setOpen(v){open=v;$('#wall').textContent=v?'Қабырғаны жабу':'Қабырғаны ашу'}
+window.on3d=i=>{focus=i;if(i>=0)setOpen(true);moved=false;aim()};
+$('#wall').onclick=()=>{if(open&&cur>=0)go(-1);setOpen(!open);moved=false;focus=cur;aim()};
+$('#home').onclick=()=>go(-1);
+ctl.addEventListener('start',()=>{fly=null;moved=true});
+const size=()=>{w=stage.clientWidth;h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();labels.forEach((b,i)=>b.textContent=w<640?ROOMS[i].n:ROOMS[i].n+' '+ROOMS[i].t);if(!moved)aim(true)};
+new ResizeObserver(size).observe(stage);size();
+// бөлмені басу
+let down=null;const ray=new THREE.Raycaster(),hit=e=>{const q=ren.domElement.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-q.left)/q.width*2-1,y:1-(e.clientY-q.top)/q.height*2},cam);const v=new THREE.Vector3();let best=-1,bd=1e9;rooms.forEach((r,i)=>{if(ray.ray.intersectBox(r.box,v)){const d=v.distanceTo(cam.position);if(d<bd){bd=d;best=i}}});return best};
+ren.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ren.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const i=hit(e);if(i<0)return;if(!open)setOpen(true),go(-1);else if(i!==cur)go(i)});
+ren.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)ren.domElement.style.cursor=hit(e)>=0?'pointer':'grab'});
+const clock=new THREE.Clock(),v=new THREE.Vector3(),goal=new THREE.Vector3();let first=true;
+function tick(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime,k=calm||first?1:1-Math.exp(-dt*4);first=false;
+ facade.position.y+=((open?-9.4:0)-facade.position.y)*k;facade.visible=facade.position.y>-9.2;
+ const r=rooms[focus];r?goal.set(r.x+2.5,r.y+.06,1.75):goal.set(-6.2,.05,8.6);bot.position.lerp(goal,k);if(!calm){bot.children[3].position.y=1.51+Math.sin(T*2)*.02;bot.rotation.y=(r?-.35:0)+Math.sin(T*1.1)*.18}
+ if(fly){fly.t=Math.min(1,fly.t+dt/1.1);const e=1-(1-fly.t)**3;cam.position.lerpVectors(fly.p0,fly.P,e);ctl.target.lerpVectors(fly.t0,fly.T,e);if(fly.t===1)fly=null}
+ ctl.update();if(cam.position.y<.6)cam.position.y=.6;
+ const show=open&&cam.position.z>Dp/2+1;
+ rooms.forEach((r,i)=>{const b=labels[i];v.set(r.x,focus===i?r.y+H-.28:r.y-.05,Dp/2).project(cam);const on=show&&v.z<1&&(focus<0||focus===i);b.hidden=!on;b.className=focus===i?'on':'';if(on)b.style.transform=`translate(${((v.x+1)*w/2).toFixed(1)}px,${((1-v.y)*h/2).toFixed(1)}px) translate(-50%,-50%)`});
+ ren.render(scene,cam)}
+ren.setAnimationLoop(tick);
+window.school3d={school,facade,bot};
+})();
+</script>
+</body>
+</html>

@@ -7,5 +7,7 @@
 - `assets/sims.js` — барлық симуляторлар
 - `assets/data.js` — пәндер мен симуляторлар тізімі
 - `assets/firebase-config.js` — Google арқылы кіру баптауы (Firebase)
+- `ai-mektep.html` — мұғалімдерге AI үйретуге арналған 3D мектеп (сілтеме арқылы ғана)
+- `assets/ai-mektep.glb` — сол мектептің 3D моделі (PowerPoint, Blender)
 
 Жаңа симулятор қосу: `assets/data.js` ішіндегі `CATALOG` тізіміне жол қосып, `assets/sims.js` ішіндегі `DEF` нысанына сол `id`-мен симулятор жазыңыз.
