@@ -4,6 +4,7 @@
 
 - `index.html` — басты бет (каталог, пәндер, іздеу)
 - `sim.html?id=...` — жеке симулятор беті
+- `zhihangez.html` — «Жиһангез» глобус ойыны (бір файл, интернетсіз де ашылады). Құлан әнінің MP3 файлы болса: `assets/kelshi-kulanga.mp3`
 - `assets/sims.js` — барлық симуляторлар
 - `assets/data.js` — пәндер мен симуляторлар тізімі
 - `assets/firebase-config.js` — Google арқылы кіру баптауы (Firebase)
